@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1a16"><title>Spieltisch-Soundboard</title>
+<style>
+:root{--bg:#1d1a16;--card:#2a251f;--ink:#f3ead9;--mut:#b9ab94;--line:#463d32;--gold:#d9a441}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 150px}
+main{max-width:860px;margin:auto}h1,h2,.t b{font-family:Georgia,"Times New Roman",serif}
+h1{font-size:26px;margin:0}h2{font-size:20px;margin:0 0 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.b:disabled{opacity:.45;cursor:default}.p{background:var(--gold);color:#1d1a16;border-color:var(--gold);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.box ol{padding-left:22px;margin:8px 0}.box li{margin:6px 0}
+input[type=text]{width:100%;min-height:44px;padding:8px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+code{background:var(--bg);padding:2px 6px;border-radius:4px;word-break:break-all;user-select:all}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.t{text-align:left;min-height:92px;padding:12px;border-radius:10px;border:2px solid transparent;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.t b{font-size:18px;line-height:1.2}.t span{font-size:13px;line-height:1.3}
+.t[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
+.lab{margin:20px 0 8px;color:var(--mut);font-size:14px}
+#msg{margin-bottom:12px;padding:12px;border-radius:8px;background:#5a2a20}
+footer{position:fixed;inset:auto 0 0;background:#14120f;border-top:1px solid var(--line);padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+footer>div{max-width:860px;margin:auto}
+#now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#sub{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl{display:flex;gap:8px;margin-top:8px}.ctl .b{flex:1;padding:8px}
+label{display:flex;gap:8px;align-items:center;min-height:44px}label input{width:20px;height:20px;accent-color:var(--gold)}
+select{min-height:44px;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+a{color:var(--gold)}
+</style></head><body><main>
+<header><h1>Spieltisch-Soundboard</h1><button class="b" id="gear">Einstellungen</button></header>
+<div id="msg" role="alert" hidden></div>
+<section id="setup" class="box" hidden>
+<h2>Mit Spotify verbinden</h2>
+<p>Einmal einrichten, danach reicht ein Tipp. Du brauchst Spotify Premium.</p>
+<ol><li>Öffne <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> und wähle „Create app“.</li>
+<li>Trage als Redirect URI genau diese Adresse ein:<br><code id="ruri"></code></li>
+<li>Akzeptiere die Bedingungen und speichere. Falls „Web API“ zur Auswahl steht, hake es an.</li><li>Kopiere die Client ID hierher:</li></ol>
+<input type="text" id="cid" aria-label="Client ID" placeholder="Client ID" autocomplete="off" spellcheck="false">
+<div class="row"><button class="b p" id="login">Verbinden</button><button class="b" id="demo">Nur ansehen (ohne Ton)</button></div></section>
+<section id="opts" class="box" hidden>
+<h2>Einstellungen</h2>
+<div class="row"><select id="dev" aria-label="Abspielgerät"></select><button class="b" id="redev">Geräte suchen</button></div>
+<label><input type="checkbox" id="best"> Nur empfohlene Titel spielen</label>
+<div id="volrow"><label>Lautstärke <input type="range" id="vol" min="0" max="100" style="width:180px"></label></div>
+<div class="row"><button class="b" id="reload">Titel neu einlesen</button><button class="b" id="logout">Abmelden</button></div><p id="stat" class="lab"></p></section>
+<section id="board" hidden>
+<div class="g" id="amb"></div>
+<p class="lab">Kurz einspielen: ein Titel, danach geht die vorherige Stimmung weiter</p>
+<div class="g" id="sting"></div></section>
+</main>
+<footer id="foot" hidden><div><div id="now" aria-live="polite">Noch keine Musik</div><div id="sub">Tippe auf eine Situation</div>
+<div class="ctl"><button class="b" id="pause">Pause</button><button class="b" id="next">Nächster Titel</button></div></div></footer>
+<script>
+const DATA=[{"g":1,"n":"Original Soundtrack Essentials","id":"0XvTyYwQQhNXYFPbsCzmrg","t":[["Skalitz 1403","M",1],["People of the Land","M",1],["Till Our Heads Turn White","G",1],["In the Name of the King","W",0],["Beer and Women","G",1],["The Talmberg Theme","S",1],["Skalitz Is Dying","L",1],["St. James","K",1],["Sigismund's Army at the Gates","B",1],["Lady Steph and Henry","C",1],["Losing Father's Sword","L",1],["Rattay Feasts","S",1],["Good Luck, Son","C",0],["Fighting Runt","F",1],["The River Sasau Theme","R",1],["From Dusk to Sunrise","N",1],["Footpads Arriving","X",1],["Talmberg Captured","X",0],["Steph Is Safe","W",1],["Things Worth Living For","W",1],["Brotherhood of Bravery","W",1],["Dream About Father","N",0],["Poverty and Famine","L",0]]},{"g":1,"n":"Music of the Land","id":"74lJQsk09eEXsrAqpdnOXo","t":[["Landscape Atmosphere 20","R",1],["Landscape Nibble 28","R",0],["Landscape Atmosphere 21","R",1],["Landscape Nibble 29","R",0],["Landscape Atmosphere 22","R",1],["Landscape Nibble 30","R",0],["Landscape Atmosphere 23","R",0],["Landscape Nibble 31","R",0],["Landscape Atmosphere 24","R",0],["Landscape Nibble 32","R",0],["Landscape Atmosphere 25","R",0],["Landscape Nibble 33","R",0],["Landscape Atmosphere 26","R",0],["Rain Atmosphere 27","R",0],["Fog Atmosphere 28","R",0],["Dawn Atmosphere 29","M",1],["Camp Nibble 34","N",0],["Camp Atmosphere 30","N",1],["Negative Atmosphere 31","X",1],["Tunnels Atmosphere 32","X",0],["Negative Atmosphere 33","X",0],["Tunnels Atmosphere 34","X",0],["Negative Atmosphere 35","X",0],["Tunnels Nibble 35","X",0],["Night Atmosphere 36","N",1],["Night Nibble 36","N",0],["Night Atmosphere 37","N",1],["Night Nibble 37","N",0],["Night Atmosphere 38","N",0],["Night Nibble 38","N",0],["Night Atmosphere 39","N",0],["Mills Nibble 39","S",0],["Mills Atmosphere 40","S",0],["Pour Feliciter (Bonus Track)","Z",0],["Warhorse Logo (Bonus Track)","Z",0]]},{"g":1,"n":"Music of Towns","id":"4OBGHYM5e9BjeN1pCW0tXt","t":[["Talmberg Atmosphere 5","S",1],["Talmberg Nibble 8","S",0],["Talmberg Nibble 9","S",0],["Talmberg Atmosphere 6","S",1],["Talmberg Nibble 10","S",0],["Pirkstein Nibble 11","S",0],["Pirkstein Atmosphere 7","S",1],["Pirkstein Nibble 12","S",0],["Vranik Nibble 13","X",0],["Vranik Atmosphere 8","X",1],["Vranik Nibble 14","X",0],["Rattay Atmosphere 9","S",1],["Rattay Nibbles 16 and 15","S",0],["Sasau Town Atmosphere 10","S",1],["Sasau Town Nibbles 17 and 18","S",0],["Sasau Town Atmosphere 11","S",1],["River Sasau Atmosphere 12","R",0],["River Sasau Atmosphere 13","R",0],["River Sasau Atmosphere 14","R",0],["Skalitz Nibbles 19 and 20","S",0],["Town Atmosphere 15","S",0],["Town Nibbles 21 and 22","S",0],["Town Atmosphere 16","S",0],["Town Nibble 23","S",0],["Town Nibble 24","S",0],["Town Atmosphere 17","S",0],["Town Nibble 25","S",0],["Town Nibble 26","S",0],["Town Atmosphere 18","S",0],["Town Nibble 27","S",0],["Town Atmosphere 19","S",0]]},{"g":1,"n":"Medieval and Action Music","t":[["Her Ladyship","S",0],["Fill Them Up Once More","G",1],["Hammers and Spades","G",0],["Dice Game","G",1],["Till Our Heads Turn White Nibble 1","G",0],["Credo","K",1],["Kyrie, Gloria, Agnus Dei","K",0],["Monastery Nibble 2","K",0],["Monastery Atmosphere 1","K",1],["Monastery Atmosphere 2","K",1],["Monastery Nibble 3","K",0],["Uzhitz Atmosphere 3","S",0],["Uzhitz Nibble 4","S",0],["Uznitz Nibble 5","S",0],["Credo (Non-Verbal)","K",0],["Alchemy Atmosphere 4","K",1],["Midsummer Night","N",0],["Alchemy Nibbles 6 and 7","K",0],["Path of a Hero","W",1],["Stealth Action","D",1],["Armed Combat A","F",1],["Hostile Location","X",1],["Armed Combat B","F",1],["Fist Fight","F",1],["Chase","D",1],["Arena","F",0],["Battle","B",1],["Skiptime","N",0]]},{"g":1,"n":"Cutscene Music I.","id":"0mGXtgS5PoaJMV61uCiUft","t":[["Introduction","C",0],["Forging With Father","C",0],["Inn Brawl","F",0],["Radzig's Visit","C",0],["Game Over in Jail","L",0],["Cuman Hit","L",0],["Arrival at Talmberg","S",0],["Nightmare","N",0],["Kitchen","C",0],["Stephanie's Visit - Extended","C",0],["Stephanie's Good Reaction","W",0],["Stephanie's Lukewarm Reaction","C",0],["Night-Time Surprise","X",0],["Parents","L",0],["Waking Up at the Mill","M",0],["Boar","R",0],["Cumans","X",0],["Promotion","W",1],["Tavern","G",0],["Nursing","N",0],["Blind Man's Buff","C",0],["The Mill","S",0],["Floury Love","C",0],["Henry's Arrival","C",0],["Hynek in the Mineshaft","X",0],["Pious' Escape","D",0],["Swamp Meeting","X",0],["Bandits Interrupt","X",0],["Bandit Commander","X",0],["Henry and Camp Leader","X",0],["Lynching","L",0],["Istvan Watches","X",0],["After the Battle","L",1],["Till Our Heads Turn White - Instrumental","G",0],["Poverty and Famine - Instrumental","L",0]]},{"g":1,"n":"Cutscene Music II.","id":"56bMFvQgevp444zKOqdFuY","t":[["Godwin's Dawn, a Roll in the Hay","M",0],["Preaching Success","W",0],["Jezhek of Ronov","C",0],["Briefing","C",0],["Shirt from Stephanie","C",0],["Conciliatory Cross","K",0],["Disguise, Cuman Armour","D",0],["Clearing","X",0],["Poacher End","R",0],["Debate, Charlatan","C",0],["Elsie Leaves","L",0],["Toth's Revelation","C",0],["Interrogation by Toth","X",0],["Zbyshek in Jail, Devil","X",0],["Zbyshek Arrested","D",0],["Before the Battle","B",1],["Erik","X",0],["Vranik Prisoner","X",0],["Night Attack, Victory","B",0],["Keyser's Room, Trebuchet Test","C",0],["Camps Ready","B",0],["Siege Intro, Negotiation With Istvan","B",0],["Pre-Finale","B",0],["Stephanie's Release - Extended","W",0],["Alpha Trailer","Z",0],["Kickstarter Anniversary (Trailer)","Z",0],["For Honour and Glory (Trailer)","Z",0],["Beta Trailer","Z",0]]},{"g":2,"n":"Original Soundtrack Essentials","id":"5vKkv2K1xaCByhz04JaiQn","t":[["Saint Barbara Theme","K",1],["The Trek","R",1],["Brutal Ambush","F",1],["Apollonia Theme","R",0],["Semine Theme","S",0],["Nuptials","G",0],["Pastoral","M",1],["Recordare","K",1],["Nebakov March","B",0],["Word of Honour","C",0],["Fistcuffs, then Gallop","F",1],["Godwin Intervenes + The Gathering Foe","B",0],["A Strange Farewell","C",0],["Kuttenberg Theme","S",1],["Road Rage","F",0],["Trouble at Mill","X",0],["Giardini Estivi","S",0],["Kuttenberg Market","S",1],["Family Reunion","C",0],["The Hole in the Wall","G",1],["God's Finger","B",0],["Soldiers' Camp","N",0],["Church Affairs + Latin Lesson","K",0],["Flee!","D",1],["Burgher, Commoner and Lord","S",0],["Bustling Streets","S",1],["Kuttenberg Nocturne","N",1],["Defiant Stand + Fight Fire with Fire","B",1],["Trapped + Hell Let Loose","B",1],["Agnus Dei","K",0],["Lacrimosa","L",1],["Beneath the Stars + Facing the Foe","B",0],["We Made It","W",1],["Fond Farewell + Father and Son","C",1],["Ode to Henry","W",1]]},{"g":2,"n":"Music of Trosky","t":[["Trosky Theme","R",1],["Atmosphere Trosky Surroundings 1","R",0],["Nibble Trosky Surroundings 1","R",0],["Nibble Trosky Surroundings 2","R",0],["Atmosphere Trosky Surroundings 2","R",0],["Nibble Trosky Surroundings 3","R",0],["Nibble Trosky Surroundings 4","R",0],["Atmosphere Troskovice","S",0],["Nibble Troskovice 1","S",0],["Nibble Troskovice 2","S",0],["Atmosphere Zhelejov","S",0],["Nibble Tachov","S",0],["Atmosphere Tachov","S",0],["Nibble Zhelejov","S",0],["Nibble Semine Village 1","S",0],["Nibble Semine Village 2","S",0],["Nibble Semine Village 3","S",0],["Nibble Semine Village 4","S",0],["Atmosphere Semine Surroundings","R",0],["Nibble Semine Surroundings 1","R",0],["Nibble Semine Surroundings 2","R",0],["Nibble Semine Surroundings 3","R",0],["Nibble Semine Surroundings 4","R",0],["Atmosphere Nebakov Surroundings","R",0],["Nibble Nebakov 1","R",0],["Nibble Nebakov 2","R",0],["Atmosphere Roma Camp","N",0],["Nibble Roma Camp 1","N",0],["Nibble Roma Camp 2","N",0],["Nibble Roma Camp 3","N",0],["Atmosphere Apollonia 1","R",0],["Nibble Apollonia 1","R",0],["Atmosphere Apollonia 2","R",0],["Nibble Apollonia 2","R",0]]},{"g":2,"n":"Music of Pubs & Baths","id":"6yQJ9PlkrZLaL3jPi02nq9","t":[["The Hole in the Wall 2","G",1],["Nuptials of Saint Joseph","G",0],["Nuptials of Saint Clare","G",0],["Nuptials at Saint Cross","G",0],["Fistcuffs 1 - Extended Version","F",0],["Crescent Hall","G",0],["Seventeen Hops","G",1],["Sunburst Alehouse","G",1],["Oakwarden Inn","G",1],["Fistcuffs 2","F",0],["Friar Francis Tavern","G",1],["Atmosphere Bathhouse 1","G",1],["Nibble Bathhouse 2","G",0],["Farkle Minigame","G",1],["Atmosphere Bathhouse 2","G",1],["Nibble Bathhouse 1","G",0],["Atmosphere Camp","N",1],["Nibble Camp 1","N",0],["Nibble Camp 2","N",0],["Sheep Astray, Heart Betrayed (Shepherd's Pipe)","M",0],["Fill Them up Once More (Shepherd's Pipe 2)","M",0]]},{"g":2,"n":"Music of Kuttenberg I","t":[["Atmosphere Kuttenberg 1","S",1],["Nibble Kuttenberg 1","S",0],["Nibble Kuttenberg 2","S",0],["Atmosphere Kuttenberg 2","S",1],["Nibble Kuttenberg 3","S",0],["Nibble Kuttenberg 4","S",0],["Atmosphere Kuttenberg 3","S",1],["Nibble Kuttenberg 5","S",0],["Nibble Kuttenberg 6","S",0],["Atmosphere Kuttenberg Wealthy 1","S",0],["Nibble Kuttenberg Wealthy 1","S",0],["Nibble Kuttenberg Wealthy 2","S",0],["Nibble Kuttenberg Wealthy 3","S",0],["Atmosphere Kuttenberg Wealthy 3","S",0],["Nibble Kuttenberg Wealthy 4","S",0],["Atmosphere Kuttenberg Poor 1","S",0],["Nibble Kuttenberg Poor 1","S",0],["Nibble Kuttenberg Poor 2","S",0],["Atmosphere Kuttenberg Poor 2","S",0],["Nibble Kuttenberg Poor 3","S",0],["Nibble Kuttenberg Poor 4","S",0],["Atmosphere Kuttenberg Miners 1","S",0],["Nibble Kuttenberg Miners 1","S",0],["Nibble Kuttenberg Miners 2","S",0],["Atmosphere Kuttenberg Miners 2","S",0],["Nibble Kuttenberg Miners 3","S",0],["Nibble Kuttenberg Miners 4","S",0],["Atmosphere Saint Barbara","K",1],["Nibble Saint Barbara 1","K",0],["Nibble Saint Barbara 2","K",0],["Nibble Saint Barbara 3","K",0]]},{"g":2,"n":"Music of Kuttenberg II","t":[["Siamo Tutti Pronti (Atmosphere Italian Court 2)","S",0],["Giardini Estivi (Nibble Italian Court 1)","S",0],["Il Cortile Italiano (Atmosphere Italian Court 3)","S",0],["Siamo Tutti Pronti (Nibble Italian Court 2)","S",0],["Il Cortile Italiano (Nibble Italian Court 3)","S",0],["Atmosphere Kuttenberg Shady 1","D",1],["Nibble Kuttenberg Shady 1","D",0],["Nibble Kuttenberg Shady 2","D",0],["Atmosphere Kuttenberg Shady 2","D",0],["Nibble Kuttenberg Shady 3","D",0],["Nibble Kuttenberg Shady 4","D",0],["Nibble Ghetto 1","S",0],["Nibble Ghetto 2","S",0],["Nibble Ghetto 3","S",0],["Atmosphere Ghetto 2","S",0],["Nibble Ghetto 4","S",0],["Nibble Ghetto 5","S",0],["Nibble Ghetto 6","S",0],["Nibble Sigismund Camp 1","X",0],["Nibble Sigismund Camp 2","X",0],["Nibble Sigismund Camp 3","X",0],["Atmosphere Sigismund Camp 2","X",1],["Nibble Sigismund Camp 4","X",0],["Nibble Sigismund Camp 5","X",0],["Atmosphere Catacombs","X",0],["Nibble Catacombs","X",0],["Atmosphere Ossuary","X",0],["Nibble Kuttenberg Underground","X",0],["Atmosphere Kuttenberg Underground","X",0],["Atmosphere Raborsch Surroundings 1","R",0],["Nibble Raborsch Surroundings 1","R",0],["Nibble Raborsch Surroundings 2","R",0],["Nibble Raborsch Surroundings 3","R",0],["Nibble Raborsch Surroundings 4","R",0]]},{"g":2,"n":"Music of Kuttenberg III","t":[["Atmosphere Raborsch Village","S",0],["Nibble Raborsch Village 1","S",0],["Nibble Raborsch Village 2","S",0],["Atmosphere Suchdol Surroundings 1","R",0],["Nibble Suchdol Surroundings 1","R",0],["Nibble Suchdol Surroundings 2","R",0],["Nibble Suchdol Surroundings 3","R",0],["Nibble Suchdol Surroundings 4","R",0],["Atmosphere Suchdol Village","S",0],["Nibble Suchdol Village 1","S",0],["Nibble Suchdol Village 2","S",0],["Atmosphere Burnt Village 1","L",0],["Nibble Burnt Village 1","L",0],["Nibble Burnt Village 2","L",0],["Atmosphere Burnt Village 2","L",0],["Nibble Burnt Village 3","L",0],["Atmosphere Burnt Village 3","L",0],["Nibble Burnt Village 4","L",0],["Kuttenberg Pogrom","L",0],["Atmosphere Maleshov 1","S",0],["Nibble Maleshov 1","S",0],["Nibble Maleshov 2","S",0],["Propitius esto Domine","K",1],["Consecrated Ground","K",1]]},{"g":2,"n":"Music of Nature I","t":[["Lakes and Ponds Theme","R",1],["Atmosphere Lakes and Ponds 1","R",0],["Nibble Lakes and Ponds 1","R",0],["Atmosphere Lakes and Ponds 2","R",0],["Nibble Lakes and Ponds 2","R",0],["Atmosphere Field 1","R",1],["Nibble Field 1","R",0],["Nibble Field 2","R",0],["Atmosphere Field 3","R",1],["Nibble Field 3","R",0],["Atmosphere Field 4","R",0],["Nibble Field 4","R",0],["Atmosphere Field 5","R",0],["Nibble Field 5","R",0],["Atmosphere Field 6","R",0],["Nibble Field 6","R",0],["Atmosphere Field 7","R",0],["Nibble Field 7","R",0],["Atmosphere Field 8","R",0],["Nibble Field 8","R",0],["Nibble Dark Forest 1","X",0],["Atmosphere Dark Forest 1","X",1],["Nibble Dark Forest 2","X",0],["Atmosphere Dark Forest 2","X",0]]},{"g":2,"n":"Music of Nature II","t":[["Atmosphere Forest 1","R",1],["Nibble Forest 1","R",0],["Atmosphere Forest 2","R",1],["Nibble Forest 2","R",0],["Atmosphere Forest 3","R",0],["Nibble Forest 3","R",0],["Atmosphere Forest 4","R",0],["Nibble Forest 4","R",0],["Atmosphere Forest 5","R",0],["Nibble Forest 5","R",0],["Atmosphere Swamp","X",1],["Nibble Swamp 1","X",0],["Nibble Swamp 2","X",0],["Atmosphere River 1","R",0],["Nibble River 1","R",0],["Nibble River 2","R",0],["Atmosphere Underground 1","X",0],["Atmosphere Underground 2","X",0],["Atmosphere Underground 3","X",0],["Pit of Hell","X",0],["In the Underworld","X",0]]},{"g":2,"n":"Music of Time & Weather","t":[["Atmosphere Rain","R",0],["Nibble Rain 1","R",0],["Nibble Rain 2","R",0],["Atmosphere Fog","R",0],["Nibble Fog 1","R",0],["Nibble Fog 2","R",0],["Skip Time 1","N",0],["Skip Time 2","N",0],["Atmosphere Sunset","N",1],["Atmosphere Dawn","M",1],["Atmosphere Night 1","N",1],["Nibble Night 1","N",0],["Atmosphere Night 2","N",1],["Nibble Night 2","N",0],["Atmosphere Night 3","N",0],["Nibble Night 3","N",0],["Nibble Kuttenberg Night 1","N",0],["Atmosphere Kuttenberg Night 2","N",0],["Nibble Kuttenberg Night 2","N",0],["Atmosphere Kuttenberg Night 3","N",0],["Nibble Kuttenberg Night 3","N",0]]},{"g":2,"n":"Action & Incidental Music","t":[["Clashing Steel 1 (Skirmish 1)","F",1],["Clashing Steel 2 (Skirmish 2)","F",1],["Into the Fray! 1 (Battle 1)","B",1],["Into the Fray! 2 (Battle 2)","B",1],["Into the Fray! 3 (Battle 3)","B",1],["Atmosphere Comic Relief","C",0],["Nibble Comic Relief 1","C",0],["Nibble Comic Relief 2","C",0],["Woeful Times (Atmosphere Bleak)","L",1],["Woe (Nibble Bleak)","L",0],["Moments Before Deadly Sin","X",0],["Time Is Running Out","X",0],["Game Over","L",1],["Gallop! - Extended Version","D",0],["Sneaking (Trespass)","D",1],["Suspicious Activity (Crime Low)","D",1],["Flee! (Crime High)","D",1],["Atmosphere Tournament 1","F",0],["Atmosphere Tournament 2","F",0]]},{"g":2,"n":"Cutscenes I","t":[["Godwin to the Battlements!","B",0],["Godwin Defender – Finale","B",0],["An Awkward Encounter","C",1],["A Refreshing Dip","C",0],["Brutal Ambush - Extended Version","F",1],["A Nasty Fall","L",0],["Delirious Dream","N",0],["Bozhena's Refuge","N",0],["First & Second Salvation Dream","N",0],["The Road Ahead","R",1],["The Girl from the Lake","C",0],["Free at Last","W",0],["Meeting Semine","C",0],["The Robber Baron's Camp","X",1],["Holy Matrimony","K",0],["Wedding Brawl","F",0],["Branding in Troskowitz","L",0],["Introducing Godwin","C",0],["Get Out of Jail","W",0],["Recordare - Extended Version","K",0],["Beheading in Troskowitz","L",0],["Roma Party","G",0],["Von Bergow Arrives in Semine","C",0],["Semine Torched (Unused)","L",0],["Playing with Fire","X",0],["Looking for Mutt","R",0],["Nebakov March - Extended Version","B",0]]},{"g":2,"n":"Cutscenes II","t":[["Duel with Zizka","F",1],["Word of Honour - Extended Version","C",0],["Enter Godwin","C",0],["Godwin in Nebakov","C",0],["Zizka Standoff","X",0],["Nebakov Jail","L",0],["Ow, My Eye!","L",0],["Nebakov Dream","N",0],["Raining Arrows","B",0],["The Road to Prison","L",0],["A Dangerous Woman","C",0],["The End of Istvan","C",0],["For Frighted Peace","C",0],["Stormy Dreams","N",0],["Saint Wenceslaus Theme","K",0],["Refuge in Suchdol","N",0],["A Difference of Opinion","C",0],["Recruiting a Killer","X",0],["Caught in a Trap","X",0],["Samuel Loses","L",0],["The Illusive Lord Liechtenstein","C",0],["Vavak Makes Trouble","X",0],["Foraging","R",1],["Eavesdropping","D",1],["A Long-Awaited Reunion","W",0],["Free at Last","W",0],["Ein Gefecht","F",0],["Tournament Start, Tournament Outcome","F",0]]},{"g":2,"n":"Cutscenes III","t":[["Serving King Sigismund","C",0],["A Political Dispute","C",0],["A Favourable Outcome","W",1],["Raborsch under Attack","B",0],["Dragon Bones","C",0],["Everyone Wants a Bone","C",0],["The Butcher's Beef with Adder","C",0],["Adder Dangles","C",0],["A Stabbing in Sigismund's Camp","X",0],["Praguers Ambushed","F",0],["Dirty Devil","C",0],["Duel with the Devil","F",1],["Big Bang","B",0],["Dream A Nasty Business","N",0],["Von Bergow Defeated","W",0],["Posy and Tugbone","C",0],["Jacob the Ripper Caught","W",0],["Church Affairs - Extended Version","K",0],["Romance with Rosa","C",0],["Hot Kitchen","C",0],["Infiltrating the Italian Court Cellars","D",0],["Church Council Captured","X",0],["Liberating the Lords","W",0],["The Key to the Treasure","W",1],["Erik's Ultimatum","X",0],["Trapped - Extended Version","B",0],["Agnus Dei - Extended Version","K",0]]}];
+// Kategorie: Name, Hinweis, Farbe, kurz einspielen?
+const CATS={M:['Tagesbeginn','Ein neuer Tag beginnt','#8a5a14'],R:['Reise & Natur','Unterwegs, Jagd, Kräuter','#3d6a35'],S:['Stadt & Dorf','Stadt betreten, Laden','#7a4a2b'],G:['Gasthaus','Essen, trinken, baden','#94471f'],K:['Kirche & Alchemie','Beichte, Tränke brauen','#5b4a86'],X:['Gefahr','Sumpf, Banditenlager','#55503f'],F:['Kampf','Gegen einzelne Gegner','#9b2c22'],B:['Große Schlacht','Gruppenkampf, Endkampf','#6e1717'],D:['Diebstahl & Flucht','Stehlen, schleichen','#2f4a5e'],N:['Nacht & Rast','Nachtzug, ausruhen','#2c3a6b'],C:['Story','Quest vorlesen, reden','#1f6464'],W:['Erfolg','Quest geschafft','#77600f',1],L:['Niederlage','Wunde, Fehlschlag','#4a4a52',1]};
+const $=i=>document.getElementById(i),LS={get(k,d){try{return JSON.parse(localStorage.getItem('sb_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sb_'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('sb_'+k)}catch{}}};
+const RURI=location.origin+location.pathname,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let tok=LS.get('tok'),lib=LS.get('lib',{}),device=LS.get('dev',''),demo=false,cur=null,playing=false,last={},poll,busy=false,refreshing=null;
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- Anmeldung (PKCE, ohne Geheimschlüssel) ---- */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){
+ const id=$('cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(id))return say('Die Client ID hat 32 Zeichen (Ziffern und Buchstaben a bis f). Bitte prüfe sie.');
+ if(!window.crypto?.subtle)return say('Die Seite muss über https laufen, sonst klappt die Anmeldung nicht.');
+ LS.set('cid',id);const v=b64(crypto.getRandomValues(new Uint8Array(64))),st=b64(crypto.getRandomValues(new Uint8Array(16)));LS.set('ver',v);LS.set('st',st);
+ const ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:RURI,state:st,scope:'user-modify-playback-state user-read-playback-state',code_challenge_method:'S256',code_challenge:ch})}
+async function token(p){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:LS.get('cid'),...p})});
+ if(!r.ok){const e=Error('login');e.fatal=r.status<500;throw e}
+ const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,x:Date.now()+(j.expires_in-60)*1000};LS.set('tok',tok)}
+function fresh(){return refreshing||(refreshing=token({grant_type:'refresh_token',refresh_token:tok.r}).catch(e=>{if(e.fatal){tok=null;LS.del('tok');view();say('Die Anmeldung ist abgelaufen. Bitte verbinde dich neu.')}throw e}).finally(()=>refreshing=null))}
+async function api(m,p,body,n=0){
+ if(!tok)throw Error('login');if(Date.now()>tok.x)await fresh();
+ const r=await fetch('https://api.spotify.com/v1'+p,{method:m,headers:{Authorization:'Bearer '+tok.a,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ if(r.status===401&&!n){await fresh();return api(m,p,body,1)}
+ const tx=await r.text();let j=null;try{j=JSON.parse(tx)}catch{}
+ if(r.ok)return j;
+ const why=j?.error?.reason||j?.reason||'',wait=+r.headers.get('Retry-After')||2;
+ if(r.status===429&&why!=='QUOTA_EXCEEDED'&&n<3&&wait<20){await sleep(wait*1000);return api(m,p,body,n+1)}
+ const e=Error(j?.error?.message||'Fehler '+r.status);e.status=r.status;e.why=why;throw e}
+function explain(e){
+ if(e.message==='login')return;
+ if(e.why==='NO_ACTIVE_DEVICE'||e.status===404)say('Kein Abspielgerät gefunden. Öffne Spotify, starte kurz irgendeinen Song und komm hierher zurück.');
+ else if(e.why==='PREMIUM_REQUIRED')say('Spotify erlaubt das Fernsteuern nur mit Premium.');
+ else if(e.status===403)say('Spotify hat das abgelehnt. Prüfe, ob dein Konto im Dashboard unter „User Management“ eingetragen ist und Premium hat.');
+ else if(e.status===429)say('Zu viele Anfragen an Spotify. Bitte warte etwas und versuche es dann erneut.');
+ else say('Das hat nicht geklappt: '+(e instanceof TypeError?'keine Verbindung zu Spotify.':e.message))}
+
+/* ---- Alben bei Spotify finden ---- */
+async function load(){
+ for(let i=0;i<DATA.length;i++){const A=DATA[i];if(lib[i])continue;$('sub').textContent=`Lese Album ${i+1} von ${DATA.length} ein …`;
+  try{let id=A.id;
+   if(!id){const q=`${A.n} Kingdom Come Deliverance ${A.g===2?'II Extended Soundtrack':'Original Soundtrack'}`;
+    const s=await api('GET','/search?'+new URLSearchParams({q,type:'album',limit:10}));
+    const hit=s.albums.items.filter(Boolean).find(x=>norm(x.name).startsWith(norm(A.n)+'kingdomcomedeliverance')&&norm(x.name).includes('deliveranceii')===(A.g===2));
+    if(!hit)continue;id=hit.id}
+   const its=(await api('GET',`/albums/${id}/tracks?limit=50`)).items;
+   lib[i]=A.t.map((t,k)=>(its.find(x=>norm(x.name)===norm(t[0]))||(its.length===A.t.length?its[k]:null))?.uri||null);LS.set('lib',lib);await sleep(150)
+  }catch(e){explain(e);if(e.message==='login'||e.status===429||e.status===403)break}}
+ stat()}
+function pool(c){const o=[];DATA.forEach((A,i)=>A.t.forEach((t,k)=>{if(t[1]===c&&(demo||lib[i]?.[k]))o.push({u:demo?t[0]:lib[i][k],n:/nibble/i.test(t[0]),s:t[2],name:t[0]})}));return o}
+function stat(){const n=DATA.reduce((s,A,i)=>s+(lib[i]||[]).filter(Boolean).length,0),miss=DATA.filter((A,i)=>!lib[i]).map(A=>A.n);
+ $('stat').textContent=`${n} Titel eingelesen.`+(miss.length?` Nicht gefunden: ${miss.join(', ')}.`:'');if(!cur)$('sub').textContent=n?'Tippe auf eine Situation':'Noch keine Titel eingelesen'}
+
+/* ---- Warteschlange: Hintergrundstück, dann bis zu zwei Kurzstücke ---- */
+function queue(c){
+ let p=pool(c);if($('best').checked&&p.some(x=>x.s))p=p.filter(x=>x.s);
+ let main=shuf(p.filter(x=>!x.n)),nib=shuf(p.filter(x=>x.n));
+ if(main.length>1&&main[0].u===last[c])main.push(main.shift());if(main[0])last[c]=main[0].u;
+ const o=[];for(const m of main){o.push(m);o.push(...nib.splice(0,Math.random()*3|0))}
+ if(!main.length)o.push(...nib);return o.slice(0,50)}
+async function play(c){
+ if(busy)return;const st=CATS[c][3];let q=queue(c);
+ if(!q.length)return say('Für diese Situation sind noch keine Titel eingelesen. Öffne die Einstellungen und tippe auf „Titel neu einlesen“.');
+ const back=cur;if(st)q=back?[q[0],...queue(back)]:[q[0]];
+ busy=true;say('');
+ try{if(!demo){
+   if(!device)await devices();
+   await api('PUT','/me/player/play'+(device?'?device_id='+encodeURIComponent(device):''),{uris:q.map(x=>x.u)});
+   api('PUT','/me/player/repeat?state='+(st&&!back?'off':'context')+(device?'&device_id='+encodeURIComponent(device):'')).catch(()=>{})}
+  if(!st)cur=c;playing=true;$('now').textContent=demo?q[0].name:'Startet …';$('sub').textContent=CATS[c][0]+(st&&back?`, danach ${CATS[back][0]}`:'');paint(c);wake();
+  if(!demo){clearTimeout(poll);poll=setTimeout(tick,900)}
+ }catch(e){if(e.status===404&&device){device='';LS.set('dev','')}explain(e)}finally{busy=false}}
+function paint(a){document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(a||cur)));$('pause').textContent=playing?'Pause':'Weiter'}
+async function tick(){clearTimeout(poll);if(!tok||demo||document.hidden)return;
+ try{const s=await api('GET','/me/player');if(s?.item){playing=s.is_playing;$('now').textContent=s.item.name;
+   let c=null;DATA.forEach((A,i)=>lib[i]?.forEach((u,k)=>{if(u===s.item.uri)c=A.t[k][1]}));if(c)$('sub').textContent=(CATS[c]?.[0]||'')+' · '+s.device.name;
+   paint(c&&CATS[c]?.[3]?c:cur);$('volrow').hidden=!s.device.supports_volume;if(document.activeElement!==$('vol'))$('vol').value=s.device.volume_percent??50}}catch{}
+ poll=setTimeout(tick,playing?7000:20000)}
+async function devices(){const d=(await api('GET','/me/player/devices')).devices.filter(x=>!x.is_restricted&&x.id);
+ if(!d.some(x=>x.id===device))device=(d.find(x=>x.is_active)||d[0])?.id||'';LS.set('dev',device);
+ $('dev').replaceChildren(...(d.length?d.map(x=>new Option(x.name,x.id,false,x.id===device)):[new Option('Kein Gerät gefunden','')]));
+ if(!d.length){const e=Error('kein Gerät');e.why='NO_ACTIVE_DEVICE';throw e}say('')}
+let lock;async function wake(){try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}}
+
+/* ---- Oberfläche ---- */
+Object.entries(CATS).forEach(([c,[n,h,col,st]],i)=>{const b=document.createElement('button');b.className='t';b.dataset.c=c;b.style.setProperty('--c',col);b.setAttribute('aria-pressed',false);
+ const x=document.createElement('b'),y=document.createElement('span');x.textContent=n;y.textContent=h;b.append(x,y);b.onclick=()=>play(c);$(st?'sting':'amb').append(b)});
+function view(){const on=!!tok||demo;$('setup').hidden=on;$('board').hidden=$('foot').hidden=$('gear').hidden=!on;if(!on)$('opts').hidden=true}
+const SAFE=location.protocol==='https:'||/^(127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+$('ruri').textContent=SAFE?RURI:'Noch nicht verfügbar';$('login').disabled=!SAFE;
+if(!SAFE)say('Diese Seite ist noch nicht im Internet. Lade index.html zuerst auf eine Adresse mit https hoch und öffne sie dort. Dann erscheint hier die richtige Redirect URI.');
+$('cid').value=LS.get('cid','');$('best').checked=LS.get('best',true);
+$('login').onclick=login;$('demo').onclick=()=>{demo=true;say('');view()};
+$('gear').onclick=()=>{if(demo){demo=false;cur=null;return view()}$('opts').hidden=!$('opts').hidden;if(!$('opts').hidden){stat();devices().catch(explain)}};
+$('redev').onclick=()=>devices().catch(explain);$('dev').onchange=e=>{device=e.target.value;LS.set('dev',device)};
+$('best').onchange=e=>LS.set('best',e.target.checked);$('vol').onchange=e=>api('PUT','/me/player/volume?volume_percent='+e.target.value).catch(explain);
+$('reload').onclick=()=>{lib={};LS.del('lib');say('');load()};
+$('logout').onclick=()=>{tok=null;LS.del('tok');cur=null;clearTimeout(poll);view()};
+$('pause').onclick=async()=>{try{if(!demo)await api('PUT','/me/player/'+(playing?'pause':'play'));playing=!playing;paint()}catch(e){explain(e)}};
+$('next').onclick=async()=>{try{if(demo)return cur&&play(cur);await api('POST','/me/player/next');clearTimeout(poll);poll=setTimeout(tick,800)}catch(e){explain(e)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(playing)wake()}});
+(async()=>{const q=new URLSearchParams(location.search);
+ if(q.has('code')||q.has('error')){history.replaceState(null,'',RURI);
+  if(q.get('code')&&q.get('state')===LS.get('st')){try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:RURI,code_verifier:LS.get('ver')})}catch{say('Die Anmeldung hat nicht geklappt. Prüfe Client ID und Redirect URI.')}}
+  else say('Die Anmeldung wurde abgebrochen. Bitte versuche es noch einmal.');LS.del('ver');LS.del('st')}
+ view();if(tok){await load();tick()}})();
+</script></body></html>
