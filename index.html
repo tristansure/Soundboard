@@ -108,10 +108,14 @@ h1{background:linear-gradient(#fbe7ac,#d49f45 55%,#8f5f22);-webkit-background-cl
 .t[aria-pressed=true]>img{filter:drop-shadow(0 0 3px #fff3bf) drop-shadow(0 0 11px #ffab1f) brightness(1.12)}
 .t b{color:#2a1707;text-shadow:0 1px 0 rgba(255,244,210,.65)}
 .t[aria-pressed=true] b{text-shadow:none}
-footer{background:linear-gradient(rgba(16,24,44,.86),rgba(8,12,24,.94)),url(img/holz.webp) center/700px;border-top:0;box-shadow:0 -2px 0 #6b4517,0 -4px 0 #d9a850,0 -5px 0 #5a3812,0 -12px 18px rgba(0,0,0,.65)}
-footer .b,#gear{background:linear-gradient(rgba(255,210,140,.16),rgba(0,0,0,.38)),url(img/holz.webp) 30% 20%/420px;border:1px solid #1a0e05;box-shadow:0 0 0 1.5px #b07d35,inset 0 1px 0 rgba(255,232,180,.45),inset 0 -5px 9px rgba(0,0,0,.55),0 3px 5px rgba(0,0,0,.6)}
-footer .b:active,#gear:active{box-shadow:0 0 0 1.5px #b07d35,inset 0 4px 9px rgba(0,0,0,.85)}
-footer .b svg{filter:drop-shadow(0 1px 1px #000)}
+footer{background:#10182b;border-top:1px solid rgba(217,168,80,.55);box-shadow:0 -8px 20px rgba(0,0,0,.5)}
+.ctl{gap:10px;align-items:center}
+footer .ctl .b,#gear{width:48px;height:48px;min-height:48px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#f3e4c0;box-shadow:none;transition:background .15s,transform .1s}
+#gear{background:rgba(12,8,4,.62)}
+footer .ctl #pause{width:56px;height:56px;background:#e2b45a;color:#17110a}
+footer .ctl .b:active,#gear:active{transform:scale(.93);background:rgba(255,255,255,.2)}footer .ctl #pause:active{background:#f3cd7f}
+.ctl svg{width:23px;height:23px}#pause svg{width:27px;height:27px}
+@media(min-width:640px){footer .ctl .b{width:56px;height:56px}footer .ctl #pause{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){body::after{animation:none}}
 </style></head><body><main>
 <header><h1>Spieltisch-Soundboard</h1><button class="b" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h10M19 18h2"/><circle cx="15" cy="6" r="2.500"/><circle cx="9" cy="12" r="2.500"/><circle cx="16" cy="18" r="2.500"/></svg></button></header><div class="trac" aria-hidden="true"></div>
