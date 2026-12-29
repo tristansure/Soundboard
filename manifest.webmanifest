@@ -1,6 +1,6 @@
 {
- "name": "Spieltisch-Soundboard",
- "short_name": "Soundboard",
+ "name": "Spiele-Begleiter",
+ "short_name": "Begleiter",
  "lang": "de",
  "start_url": "./",
  "scope": "./",
