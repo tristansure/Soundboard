@@ -133,6 +133,7 @@ footer .ctl .b:active,#gear:active{transform:scale(.93);background:rgba(255,255,
 <h2>Einstellungen</h2>
 <div class="row"><select id="dev" aria-label="Abspielgerät"></select><button class="b" id="redev">Geräte suchen</button></div>
 <label><input type="checkbox" id="best"> Nur empfohlene Titel spielen</label>
+<label><input type="checkbox" id="fade"> Weich überblenden beim Wechseln</label><p id="fadeh" class="lab" hidden>Das aktuelle Abspielgerät lässt sich nicht aus der Ferne leiser stellen. Dort wechselt die Musik ohne Übergang.</p>
 <div id="volrow"><label>Lautstärke <input type="range" id="vol" min="0" max="100" style="width:180px"></label></div>
 <div class="row"><button class="b" id="reload">Titel neu einlesen</button><button class="b" id="unhide">Aussortierte zurückholen</button><button class="b" id="logout">Abmelden</button></div><p id="stat" class="lab"></p>
 <div id="inst"><h2>Als App installieren</h2><button class="b p" id="instb" hidden>Installieren</button><p id="insth"></p></div>
@@ -209,21 +210,39 @@ function queue(c){
  if(main.length>1&&main[0].u===last[c])main.push(main.shift());if(main[0])last[c]=main[0].u;
  const o=[];for(const m of main){o.push(m);o.push(...nib.splice(0,Math.random()*3|0))}
  if(!main.length)o.push(...nib);return o.slice(0,50)}
+/* ---- Weicher Uebergang ueber die Lautstaerke des Geraets ---- */
+let dv=null,fading=false,want=null;const noVol=new Set();
+const setVol=(v,id)=>api('PUT','/me/player/volume?volume_percent='+Math.round(v)+(id?'&device_id='+encodeURIComponent(id):''),undefined,1);
+async function ramp(f,ms){for(const x of f){const t=Date.now();await setVol(Math.max(1,dv.vol*x),dv.id);await sleep(Math.max(0,ms-(Date.now()-t)))}}
+function note(d){if(fading||!d)return;const low=LS.get('vol0');
+ if(low&&low.id===d.id&&d.supports_volume){LS.del('vol0');if(d.volume_percent<low.v-2){setVol(low.v,d.id).catch(()=>{});dv={id:d.id,vol:low.v,ok:true};return}}
+ dv={id:d.id,vol:d.volume_percent??0,ok:!!d.supports_volume&&!noVol.has(d.id)};$('fadeh').hidden=dv.ok}
+async function blend(start){
+ let on=$('fade').checked&&playing&&!demo;
+ if(on&&!dv){try{note((await api('GET','/me/player'))?.device)}catch{}}
+ on=on&&dv?.ok&&dv.vol>4&&(!device||device===dv.id);
+ if(!on)return start();
+ fading=true;clearTimeout(poll);LS.set('vol0',{id:dv.id,v:dv.vol});
+ try{
+  try{await ramp([.75,.5,.28,.12,.03],230)}catch(e){if(e.why==='VOLUME_CONTROL_DISALLOW'||e.status===403)noVol.add(dv.id)}
+  await start();await sleep(250);
+  if(!noVol.has(dv.id))await ramp([.12,.3,.52,.76],260).catch(()=>{})
+ }finally{const b=dv.vol;for(let n=0;n<3;n++){try{await setVol(b,dv.id);break}catch(e){if(e.status===403){LS.del('vol0');noVol.add(dv.id);break}await sleep(500)}}fading=false}}
 async function play(c){
- if(busy)return;const st=CATS[c][3];let q=queue(c);
+ if(busy){want=c;paint(c);return}const st=CATS[c][3];let q=queue(c);
  if(!q.length)return say('Für diese Situation sind noch keine Titel eingelesen. Öffne die Einstellungen und tippe auf „Titel neu einlesen“.');
  const back=c==='W'?'M':cur;if(st){q=[q[0]];if(back&&queue(back).length)while(q.length<40)q.push(...queue(back))}
- busy=true;say('');
+ busy=true;say('');paint(c);
  try{if(!demo){
    if(!device)await devices();
-   await api('PUT','/me/player/play'+(device?'?device_id='+encodeURIComponent(device):''),{uris:q.map(x=>x.u)});
+   await blend(async()=>{await api('PUT','/me/player/play'+(device?'?device_id='+encodeURIComponent(device):''),{uris:q.map(x=>x.u)});$('now').textContent=q[0].name;$('sub').textContent=CATS[c][0]});
    api('PUT','/me/player/repeat?state='+(st&&!back?'off':'context')+(device?'&device_id='+encodeURIComponent(device):'')).catch(()=>{})}
-  if(!st)cur=c;else if(c==='W')cur='M';playing=true;curKey=null;$('hide').disabled=true;$('now').textContent=demo?q[0].name:'Startet …';$('sub').textContent=CATS[c][0]+(st&&back?`, danach ${CATS[back][0]}`:'');paint(c);wake();
+  if(!st)cur=c;else if(c==='W')cur='M';playing=true;curKey=null;$('hide').disabled=true;$('now').textContent=q[0].name;$('sub').textContent=CATS[c][0]+(st&&back?`, danach ${CATS[back][0]}`:'');paint(c);wake();
   if(!demo){clearTimeout(poll);poll=setTimeout(tick,900)}
- }catch(e){if(e.status===404&&device){device='';LS.set('dev','')}explain(e)}finally{busy=false}}
+ }catch(e){if(e.status===404&&device){device='';LS.set('dev','')}paint();explain(e)}finally{busy=false;const w=want;want=null;if(w&&w!==c)play(w)}}
 function paint(a){document.querySelectorAll('.t').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(a||cur)));$('pp').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l13 8-13 8z');$('pause').setAttribute('aria-label',playing?'Pause':'Abspielen')}
-async function tick(){clearTimeout(poll);if(!tok||demo||document.hidden)return;
- try{const s=await api('GET','/me/player');if(s?.item){playing=s.is_playing;$('now').textContent=s.item.name;
+async function tick(){clearTimeout(poll);if(!tok||demo||document.hidden||fading)return;
+ try{const s=await api('GET','/me/player');if(fading)return;note(s?.device);if(s?.item){playing=s.is_playing;$('now').textContent=s.item.name;
    let c=null;curKey=null;const us=[s.item.uri,s.item.linked_from?.uri];DATA.forEach((A,i)=>lib[i]?.forEach((u,k)=>{if(u&&us.includes(u)){c=A.t[k][1];curKey=i+'_'+k}}));$('hide').disabled=!curKey;if(c)$('sub').textContent=(CATS[c]?.[0]||'')+' · '+s.device.name;
    paint(c&&CATS[c]?.[3]?c:cur);$('volrow').hidden=!s.device.supports_volume;if(document.activeElement!==$('vol'))$('vol').value=s.device.volume_percent??50}}catch{}
  poll=setTimeout(tick,playing?7000:20000)}
@@ -248,7 +267,7 @@ $('cid').value=LS.get('cid','');$('best').checked=LS.get('best',true);
 $('login').onclick=login;$('demo').onclick=()=>{demo=true;say('');view()};
 $('gear').onclick=()=>{if(demo){demo=false;cur=null;return view()}$('opts').hidden=!$('opts').hidden;if(!$('opts').hidden){stat();devices().catch(explain)}};
 $('redev').onclick=()=>devices().catch(explain);$('dev').onchange=e=>{device=e.target.value;LS.set('dev',device)};
-$('best').onchange=e=>LS.set('best',e.target.checked);$('vol').onchange=e=>api('PUT','/me/player/volume?volume_percent='+e.target.value).catch(explain);
+$('best').onchange=e=>LS.set('best',e.target.checked);$('fade').checked=LS.get('fade',true);$('fade').onchange=e=>LS.set('fade',e.target.checked);$('vol').onchange=e=>{if(dv)dv.vol=+e.target.value;api('PUT','/me/player/volume?volume_percent='+e.target.value).catch(explain)};
 $('reload').onclick=()=>{lib={};LS.del('lib');say('');load()};
 let askKey=null;$('hide').onclick=()=>{if(!curKey)return;askKey=curKey;$('askn').textContent='„'+$('now').textContent+'“';$('ask').showModal()};
 $('no').onclick=()=>$('ask').close();$('ask').onclick=e=>{if(e.target===$('ask'))$('ask').close()};
@@ -257,7 +276,7 @@ $('yes').onclick=async()=>{$('ask').close();if(!askKey)return;const now=askKey==
 $('unhide').onclick=()=>{const n=hid.length;hid=[];LS.del('hid');$('stat').textContent=n?`${n} aussortierte Titel sind wieder dabei.`:'Es ist nichts aussortiert.'};
 $('logout').onclick=()=>{tok=null;LS.del('tok');cur=null;clearTimeout(poll);view()};
 $('pause').onclick=async()=>{try{if(!demo)await api('PUT','/me/player/'+(playing?'pause':'play'));playing=!playing;paint()}catch(e){explain(e)}};
-$('next').onclick=async()=>{try{if(demo)return cur&&play(cur);await api('POST','/me/player/next');clearTimeout(poll);poll=setTimeout(tick,800)}catch(e){explain(e)}};
+$('next').onclick=async()=>{try{if(demo)return cur&&play(cur);if(busy)return;busy=true;try{await blend(()=>api('POST','/me/player/next'))}finally{busy=false;const w=want;want=null;if(w)play(w)}clearTimeout(poll);poll=setTimeout(tick,800)}catch(e){explain(e)}};
 /* ---- Installieren ---- */
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $('inst').hidden=APP;$('insth').textContent=IOS?'Tippe im Browser auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“. In der App verbindest du dich einmal neu mit Spotify. Kopiere dafür vorher deine Client ID.':'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.';
