@@ -136,13 +136,9 @@ body[data-game="1"] .t[aria-pressed=true] b{color:#1d1408;text-shadow:none}
 <nav id="tabs" aria-label="Spiel wählen"></nav>
 <div id="msg" role="alert" hidden></div>
 <section id="setup" class="box" hidden>
-<h2>Mit Spotify verbinden</h2>
-<p>Einmal einrichten, danach reicht ein Tipp. Du brauchst Spotify Premium.</p>
-<ol><li>Öffne <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> und wähle „Create app“.</li>
-<li>Trage als Redirect URI genau diese Adresse ein:<br><code id="ruri"></code></li>
-<li>Akzeptiere die Bedingungen und speichere. Falls „Web API“ zur Auswahl steht, hake es an.</li><li>Kopiere die Client ID hierher:</li></ol>
-<input type="text" id="cid" aria-label="Client ID" placeholder="Client ID" autocomplete="off" spellcheck="false">
-<div class="row"><button class="b p" id="login">Verbinden</button><button class="b" id="demo">Nur ansehen (ohne Ton)</button></div></section>
+<h2>Mit Spotify anmelden</h2><p>Melde dich mit deinem Spotify-Konto an. Du brauchst Spotify Premium.</p>
+<div id="man"><p>Redirect URI: <code id="ruri"></code></p><input type="text" id="cid" aria-label="Client ID" placeholder="Client ID" autocomplete="off" spellcheck="false"></div>
+<div class="row"><button class="b p" id="login">Mit Spotify anmelden</button><button class="b" id="demo">Nur ansehen (ohne Ton)</button></div></section>
 <section id="opts" class="box" hidden>
 <h2>Einstellungen</h2>
 <div class="row"><select id="dev" aria-label="Abspielgerät"></select><button class="b" id="redev">Geräte suchen</button></div>
@@ -167,6 +163,7 @@ const KCD=Object.keys(CATS);Object.assign(CATS,{s:['Spielstart'],1:['Akt 1'],2:[
 const SPIRE=[...'s1234ebwumlr'];
 const ICON={"M": "<path d=\"M4 38h40M14 38a10 10 0 0 1 20 0M24 22V12M12 26l-6-6M36 26l6-6M9 33H3M39 33h6M10 44h28\"/>", "R": "<path d=\"M16 40V30M34 40V32M4 40h40\"/><path class=\"f\" d=\"M16 6l10 14h-5l7 11H4l7-11H6zM34 16l7 10h-4l5 7H26l5-7h-4z\"/>", "S": "<path d=\"M6 42V20h10v22M32 42V20h10v22M16 28h16M6 20v-5h3v3h4v-3h3v5M32 20v-5h3v3h4v-3h3v5M19 42v-5a5 5 0 0 1 10 0v5M3 42h42M11 26v5M37 26v5M24 28V14M24 14l8 3-8 3\"/>", "G": "<path d=\"M12 17h20v25H12zM32 22h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6M18 23v13M26 23v13\"/><path class=\"f\" d=\"M10 18a5 5 0 0 1 3-9 7 7 0 0 1 12-2 6 6 0 0 1 9 5 4 4 0 0 1 0 7z\"/>", "K": "<path d=\"M24 4v10M20 8h8M14 42V24l10-10 10 10v18M4 42V31l10-5M44 42V31l-10-5M2 42h44M20 42v-7a4 4 0 0 1 8 0v7\"/><circle cx=\"24\" cy=\"25\" r=\"3\"/>", "X": "<path d=\"M14 24a10 10 0 1 1 20 0c0 4-2 5-3 7v5H17v-5c-1-2-3-3-3-7zM21 36v-4M27 36v-4M8 34l32 10M40 34L8 44\"/><circle class=\"f\" cx=\"20\" cy=\"24\" r=\"3\"/><circle class=\"f\" cx=\"28\" cy=\"24\" r=\"3\"/>", "F": "<path class=\"f\" d=\"M7 5l5 1 22 24-3 3L8 10zM41 5l-5 1-22 24 3 3 23-23z\"/><path d=\"M27 37l11-11M21 37L10 26M34 32l7 8M14 32l-7 8\"/><circle class=\"f\" cx=\"42\" cy=\"41\" r=\"2.6\"/><circle class=\"f\" cx=\"6\" cy=\"41\" r=\"2.6\"/>", "B": "<path d=\"M10 44V5M24 44V3M38 44V5M4 44h40\"/><path class=\"f\" d=\"M10 6h11l-4 5 4 5H10zM24 4h12l-4 6 4 6H24zM38 6h8l-3 5 3 5h-8z\"/><path d=\"M4 34l6-6 7 6 7-6 7 6 7-6 6 6\"/>", "D": "<circle cx=\"14\" cy=\"16\" r=\"9\"/><circle cx=\"14\" cy=\"16\" r=\"3\"/><path d=\"M21 22l20 19M34 34l5-5M39 39l4-4\"/>", "N": "<path class=\"f\" d=\"M30 6a19 19 0 1 0 12 28A17 17 0 0 1 30 6z\"/><path d=\"M38 8v8M34 12h8M44 20v4M42 22h4\"/>", "W": "<path d=\"M8 38h32M10 32L6 14l10 8 8-14 8 14 10-8-4 18z\"/><circle class=\"f\" cx=\"6\" cy=\"12\" r=\"2.5\"/><circle class=\"f\" cx=\"24\" cy=\"6\" r=\"2.5\"/><circle class=\"f\" cx=\"42\" cy=\"12\" r=\"2.5\"/><path d=\"M12 43h24\"/>", "L": "<path d=\"M8 7h32v15c0 11-8 17-16 21C16 39 8 33 8 22z\"/><path d=\"M27 7l-6 10 7 5-8 8 5 5-1 8\"/>"};
 const $=i=>document.getElementById(i),LS={get(k,d){try{return JSON.parse(localStorage.getItem('sb_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sb_'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('sb_'+k)}catch{}}};
+const APPID='4cff1e23d2904ebaba52d069fbfef379';if(APPID)LS.set('cid',APPID);
 const RURI=location.origin+location.pathname,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let act=LS.get('act',1),game=0;
 let tok=LS.get('tok'),lib=LS.get('lib',{}),device=LS.get('dev',''),demo=false,cur=null,playing=false,last={},poll,busy=false,refreshing=null;
@@ -200,7 +197,7 @@ function explain(e){
  if(e.message==='login')return;
  if(e.why==='NO_ACTIVE_DEVICE'||e.status===404)say('Kein Abspielgerät gefunden. Öffne Spotify, starte kurz irgendeinen Song und komm hierher zurück.');
  else if(e.why==='PREMIUM_REQUIRED')say('Spotify erlaubt das Fernsteuern nur mit Premium.');
- else if(e.status===403)say('Spotify hat das abgelehnt. Prüfe, ob dein Konto im Dashboard unter „User Management“ eingetragen ist und Premium hat.');
+ else if(e.status===403)say('Spotify hat das abgelehnt. Dein Konto ist für diese App noch nicht freigeschaltet oder hat kein Premium. Frag die Person, von der du die App hast.');
  else if(e.status===429)say('Zu viele Anfragen an Spotify. Bitte warte etwas und versuche es dann erneut.');
  else say('Das hat nicht geklappt: '+(e instanceof TypeError?'keine Verbindung zu Spotify.':e.message))}
 
@@ -283,7 +280,7 @@ function view(){const on=!!tok||demo,ok=!!GAMES[game].ready;document.body.datase
 const SAFE=location.protocol==='https:'||/^(127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 $('ruri').textContent=SAFE?RURI:'Noch nicht verfügbar';$('login').disabled=!SAFE;
 if(!SAFE)say('Diese Seite ist noch nicht im Internet. Lade index.html zuerst auf eine Adresse mit https hoch und öffne sie dort. Dann erscheint hier die richtige Redirect URI.');
-$('cid').value=LS.get('cid','');$('best').checked=LS.get('best',true);
+$('cid').value=LS.get('cid','');$('man').hidden=!!APPID;$('cpid').hidden=!!APPID;$('best').checked=LS.get('best',true);
 $('login').onclick=login;$('demo').onclick=()=>{demo=true;say('');view()};
 $('gear').onclick=()=>{if(demo){demo=false;cur=null;return view()}$('opts').hidden=!$('opts').hidden;if(!$('opts').hidden){stat();devices().catch(explain)}};
 $('redev').onclick=()=>devices().catch(explain);$('dev').onchange=e=>{device=e.target.value;LS.set('dev',device)};
@@ -299,7 +296,7 @@ $('pause').onclick=async()=>{try{if(!demo)await api('PUT','/me/player/'+(playing
 $('next').onclick=async()=>{try{if(demo)return cur&&play(cur);if(busy)return;busy=true;try{await blend(()=>api('POST','/me/player/next'))}finally{busy=false;const w=want;want=null;if(w)play(w)}clearTimeout(poll);poll=setTimeout(tick,800)}catch(e){explain(e)}};
 /* ---- Installieren ---- */
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-$('inst').hidden=APP;$('insth').textContent=IOS?'Tippe im Browser auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“. In der App verbindest du dich einmal neu mit Spotify. Kopiere dafür vorher deine Client ID.':'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.';
+$('inst').hidden=APP;$('insth').textContent=IOS?'Tippe im Browser auf das Teilen-Symbol und dann auf „Zum Home-Bildschirm“. In der App meldest du dich einmal neu bei Spotify an.':'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.';
 let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('instb').hidden=false;$('insth').hidden=true});
 $('instb').onclick=async()=>{if(!inst)return;inst.prompt();const c=await inst.userChoice;inst=null;$('instb').hidden=true;$('insth').hidden=false;if(c.outcome==='accepted')$('inst').hidden=true};
 $('cpid').onclick=async()=>{try{await navigator.clipboard.writeText(LS.get('cid',''));$('cpid').textContent='Kopiert'}catch{$('stat').textContent='Client ID: '+LS.get('cid','')}setTimeout(()=>$('cpid').textContent='Client ID kopieren',2000)};
