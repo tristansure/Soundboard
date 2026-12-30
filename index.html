@@ -111,6 +111,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:14px 0}dt{co
 .lead{color:var(--mu);margin:14px 0 0!important}
 #inst{margin-top:22px}
 #brand{display:flex;align-items:center;gap:14px;max-width:480px;margin:max(3vh,12px) auto 0;font-size:22px;font-weight:750;letter-spacing:-.015em;line-height:1.1}#brand img{width:56px;height:auto;flex:none}main:has(>#pick:not([hidden])) #brand{max-width:none}#setup{margin-top:24px}#pick{padding-top:32px}
+.gm{min-height:136px;padding:14px 18px}.gm b{font-size:25px}.gm0{background-position:center 88%}#games{gap:14px}
+#soonmore{display:flex;align-items:center;gap:16px;min-height:88px;margin-top:14px;padding:14px 18px;border:2px dashed var(--ln);border-radius:22px;color:var(--mu)}#soonmore b{display:block;color:var(--tx);font-size:18px;font-weight:650}#soonmore span{font-size:15px}#soonmore svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body><main>
 <header><h1><button id="ttl" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span id="ttln"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1><button class="b" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h10M19 18h2"/><circle cx="15" cy="6" r="2.500"/><circle cx="9" cy="12" r="2.500"/><circle cx="16" cy="18" r="2.500"/></svg></button><div id="menu" hidden></div></header><div class="trac" aria-hidden="true"></div>
 
@@ -129,7 +131,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:14px 0}dt{co
 <div class="row"><button class="b" id="reload">Titel neu einlesen</button><button class="b" id="unhide">Aussortierte zurückholen</button><button class="b" id="logout">Abmelden</button></div><p id="stat" class="lab"></p>
 <div id="inst"><h2>Als App installieren</h2><button class="b p" id="instb" hidden>Installieren</button><p id="insth"></p></div>
 <div class="row"><button class="b" id="cpid">Client ID kopieren</button></div></section>
-<section id="pick" hidden><h2>Mit welchem Spiel möchtest du starten?</h2><div id="games"></div></section>
+<section id="pick" hidden><h2>Mit welchem Spiel möchtest du starten?</h2><div id="games"></div><div id="soonmore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3c0 5 3 6.500 4.500 9-1.500 2.500-4.500 4-4.500 9M16.500 3c0 5-3 6.500-4.500 9 1.500 2.500 4.500 4 4.500 9"/></svg><div><b>Bald mehr Spiele</b><span>Hier kommen noch weitere dazu.</span></div></div></section>
 <section id="rules" class="box" hidden><h2>Regeln</h2><div id="rbody"></div></section>
 <section id="scores" class="box" hidden><div class="hd"><h2>Bestenliste</h2><button class="b p" id="add">Eintragen</button></div>
 <div class="seg" id="who"><button data-v="me">Meine</button><button data-v="all">Alle</button></div>
