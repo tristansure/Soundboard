@@ -260,15 +260,15 @@ let lock,hid=LS.get('hid',[]),curKey=null;async function wake(){try{if(!lock||lo
 /* ---- Oberfläche ---- */
 const SH='M10 15c16 0 29-1 40-6 11 5 24 6 40 6v40c0 25-19 40-40 50C29 95 10 80 10 55z',DIV=['M50 0H100V120H50z','M0 0H100L0 114z','M0 0H100V34H0z','M0 0H50V56H100V120H50V56H0z'];
 [...KCD,...SPIRE].map(c=>[c,CATS[c]]).forEach(([c,[n,h,col,st]],i)=>{const b=document.createElement('button');b.className='t';b.dataset.c=c;const sp=SPIRE.includes(c);b.dataset.g=sp?1:0;b.style.setProperty('--c',col);b.setAttribute('aria-pressed',false);
- const x=document.createElement('b');x.textContent=n;b.innerHTML=`<img src="img/${sp?'p':'s'}${c}.webp" loading="lazy" alt="" width="100" height="114" draggable="false">`;const w=document.createElement('div');w.append(x);b.append(w);b.onclick=()=>play(c);$('amb').append(b)});
+ const x=document.createElement('b');x.textContent=n;b.innerHTML=`<img src="img/${sp?'p':'s'}${c}.svg" loading="lazy" alt="" width="100" height="114" draggable="false">`;const w=document.createElement('div');w.append(x);b.append(w);b.onclick=()=>play(c);$('amb').append(b)});
 // Weitere Spiele hier ergaenzen
 const GAMES=[{n:'Kingdom Come: Deliverance',i:'sF',x:['sS','sF','sK']},{n:'Slay the Spire',i:'pb',x:['pe','pb','pl']}];
 let pick=true;game=LS.get('game',0)?1:0;
 function choose(i){game=i;pick=false;rshown=-1;$('msg').className==='good'&&say('');LS.set('game',i);menu(false);view();scrollTo(0,0);load()}
 function menu(o){$('menu').hidden=!o;$('ttl').setAttribute('aria-expanded',o)}
 GAMES.forEach((G,i)=>{const m=document.createElement('button'),k=document.createElement('button');
- m.innerHTML=`<img src="img/${G.i}.webp" alt="">`;m.append(G.n);m.onclick=()=>choose(i);$('menu').append(m);
- k.className='gm gm'+i;k.innerHTML='<div>'+G.x.map(x=>`<img src="img/${x}.webp" alt="">`).join('')+'</div>';const b=document.createElement('b');b.textContent=G.n;k.append(b);k.onclick=()=>choose(i);$('games').append(k)});
+ m.innerHTML=`<img src="img/${G.i}.svg" alt="">`;m.append(G.n);m.onclick=()=>choose(i);$('menu').append(m);
+ k.className='gm gm'+i;k.innerHTML='<div>'+G.x.map(x=>`<img src="img/${x}.svg" alt="">`).join('')+'</div>';const b=document.createElement('b');b.textContent=G.n;k.append(b);k.onclick=()=>choose(i);$('games').append(k)});
 $('ttl').onclick=()=>{menu($('menu').hidden);if(!$('menu').hidden)$('menu').children[game].focus()};
 document.addEventListener('click',e=>{if(!e.target.closest('header'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('ttl').focus()}});

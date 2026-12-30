@@ -1,6 +1,6 @@
 // Immer zuerst die neueste Version aus dem Netz, nur offline aus dem Speicher
-const C='soundboard-14';
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','karten-192.png','img/karten.svg','img/kopf0.svg','img/kopf1.svg','img/ps.webp','img/p1.webp','img/p2.webp','img/p3.webp','img/p4.webp','img/pe.webp','img/pb.webp','img/pw.webp','img/pu.webp','img/pm.webp','img/pl.webp','img/sB.webp','img/sD.webp','img/sF.webp','img/sG.webp','img/sK.webp','img/sL.webp','img/sM.webp','img/sN.webp','img/sR.webp','img/sS.webp','img/sW.webp','img/sX.webp'])).then(()=>self.skipWaiting())));
+const C='soundboard-15';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','karten-192.png','img/karten.svg','img/kopf0.svg','img/kopf1.svg','img/ps.svg','img/p1.svg','img/p2.svg','img/p3.svg','img/p4.svg','img/pe.svg','img/pb.svg','img/pw.svg','img/pu.svg','img/pm.svg','img/pl.svg','img/sB.svg','img/sD.svg','img/sF.svg','img/sG.svg','img/sK.svg','img/sL.svg','img/sM.svg','img/sN.svg','img/sR.svg','img/sS.svg','img/sW.svg','img/sX.svg'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('soundboard-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  const nav=e.request.mode==='navigate';
