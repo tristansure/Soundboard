@@ -143,6 +143,7 @@ body[data-game="9"]{--bg:#131b29;--sf:#1e2a3d;--sf2:#2b3a52;--ln:#425472;--tx:#e
 @media(min-width:640px){#games{grid-template-columns:repeat(3,1fr)}.gm{min-height:190px}.gm b{font-size:24px}}
 #menu{max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain}#menu button{min-height:52px}
 .ms.two{grid-template-columns:1fr 1fr}.pg1{margin-top:6px}#form .sec.one{background:var(--bg);border:0;border-radius:14px!important;margin:10px 0}#form .sec.one input{background:var(--sf)}.pr b small{display:block;font-weight:450;font-size:14px;color:var(--mu)}#form .sec dl{margin:4px 0}
+#allg{border-top:1px solid var(--ln)!important;border-radius:0 0 12px 12px!important;margin-top:4px}#allg svg{width:34px;height:24px;flex:none;fill:var(--mu)}
 </style></head><body><main>
 <header><h1><button id="ttl" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span id="ttln"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1><button class="b" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h10M19 18h2"/><circle cx="15" cy="6" r="2.500"/><circle cx="9" cy="12" r="2.500"/><circle cx="16" cy="18" r="2.500"/></svg></button><div id="menu" hidden></div></header><div class="trac" aria-hidden="true"></div>
 
@@ -297,17 +298,22 @@ const SH='M10 15c16 0 29-1 40-6 11 5 24 6 40 6v40c0 25-19 40-40 50C29 95 10 80 1
 // Weitere Spiele hier ergaenzen
 const GAMES=[{n:'Kingdom Come: Deliverance',i:'sF',x:['sS','sF','sK']},{n:'Slay the Spire',i:'pb',x:['pe','pb','pl']},{n:'Kingdom Death: Monster',i:'kV',x:['kA','kV','kI']},{n:"Mage Knight",l:"",i:'g34',x:['g34']},{n:"Dune: Imperium",l:"",i:'g40',x:['g40']},{n:"Lost Ruins of Arnak",l:"",i:'g51',x:['g51']},{n:"Cascadia",l:"",i:'g61',x:['g61']},{n:"SETI",l:"SETI: Search for Extraterrestrial Intelligence",i:'g72',x:['g72']},{n:"Dorfromantik",l:"",i:'g84',x:['g84']},{n:"The Elder Scrolls",l:"The Elder Scrolls: Betrayal of the Second Era",i:'g90',x:['g90']}];
 let pick=true;game=Math.min(LS.get('game',0),GAMES.length-1);
-function choose(i){game=i;pick=false;rshown=-1;$('msg').className==='good'&&say('');LS.set('game',i);menu(false);view();scrollTo(0,0);load()}
+function start_(){pick=true;menu(false);$('opts').hidden=true;say('');view();scrollTo(0,0)}
+function home(){if(history.state?.g)history.back();else start_()}
+addEventListener('popstate',()=>{const d=document.querySelector('dialog[open]');if(d){d.close();if(!history.state?.g)history.pushState({g:1},'');return}
+ if(history.state?.g){if(pick&&(tok||demo||guest)){pick=false;rshown=-1;view();load()}}else if(!pick)start_()});
+function choose(i){if(!history.state?.g)history.pushState({g:1},'');game=i;pick=false;rshown=-1;$('msg').className==='good'&&say('');LS.set('game',i);menu(false);view();scrollTo(0,0);load()}
 function menu(o){$('menu').hidden=!o;$('ttl').setAttribute('aria-expanded',o)}
 GAMES.forEach((G,i)=>{const m=document.createElement('button'),k=document.createElement('button');
  m.innerHTML=`<img src="img/${G.i}.svg" alt="">`;m.append(G.n);m.onclick=()=>choose(i);$('menu').append(m);
  k.className='gm gm'+i;k.innerHTML='<div>'+G.x.map(x=>`<img src="img/${x}.svg" alt="">`).join('')+'</div>';const b=document.createElement('b');b.textContent=G.n;k.append(b);if(G.l)k.setAttribute('aria-label',G.l);k.onclick=()=>choose(i);$('games').append(k)});
+{const a=document.createElement('button');a.id='allg';a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>';a.append('Zum Hauptmenü');a.onclick=home;$('menu').append(a)}
 $('ttl').onclick=()=>{menu($('menu').hidden);if(!$('menu').hidden)$('menu').children[game].focus()};
 document.addEventListener('click',e=>{if(!e.target.closest('header'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden){menu(false);$('ttl').focus()}});
 let tab='music',guest=LS.get('guest',false);
 function view(){const auth=!!tok||demo,on=auth||guest,ok=on&&!pick;document.body.dataset.game=ok?game:'';document.body.dataset.tab=ok?tab:'';$('ttln').textContent=GAMES[game].n;document.title=ok?GAMES[game].n:'Boardgame Companion';document.querySelector('meta[name=theme-color]').content=ok?['#3b2030','#0f1c33','#100f12','#1f1838','#3a1d2b','#0e3b40','#1c3f5c','#070b20','#3f6f8f','#0f1a30'][game]:'#22262e';
- [...$('menu').children].forEach((b,i)=>b.setAttribute('aria-current',i===game));document.querySelectorAll('.t').forEach(b=>b.hidden=+b.dataset.g!==game);
+ [...$('menu').children].slice(0,GAMES.length).forEach((b,i)=>b.setAttribute('aria-current',i===game));document.querySelectorAll('.t').forEach(b=>b.hidden=+b.dataset.g!==game);
  document.querySelector('header').hidden=document.querySelector('.trac').hidden=$('nav').hidden=!ok;$('pick').hidden=!on||!pick;$('brand').hidden=ok;
  $('setup').hidden=on&&!(ok&&tab==='music'&&!auth);$('guest').hidden=ok;$('board').hidden=!(ok&&auth&&tab==='music');$('foot').hidden=!(ok&&auth&&(tab==='music'||playing));$('gear').hidden=!auth;if(!ok||tab!=='music')$('opts').hidden=true;
  $('rules').hidden=!(ok&&tab==='rules');$('scores').hidden=!(ok&&tab==='scores');[...$('nav').children].forEach(b=>b.setAttribute('aria-current',b.dataset.v===tab));document.body.classList.toggle('pl',!$('foot').hidden);
@@ -636,7 +642,7 @@ $('ruri').textContent=SAFE?RURI:'Noch nicht verfügbar';$('login').disabled=!SAF
 if(!SAFE)say('Diese Seite ist noch nicht im Internet. Lade index.html zuerst auf eine Adresse mit https hoch und öffne sie dort. Dann erscheint hier die richtige Redirect URI.');
 $('cid').value=LS.get('cid','');$('man').hidden=!!APPID;$('cpid').hidden=!!APPID;$('best').checked=LS.get('best',true);
 $('login').onclick=login;$('demo').onclick=()=>{demo=true;tab='music';say('');view()};
-$('gear').onclick=()=>{if(demo){demo=false;cur=null;pick=true;return view()}$('opts').hidden=!$('opts').hidden;if(!$('opts').hidden){stat();devices().catch(explain)}};
+$('gear').onclick=()=>{if(demo){demo=false;cur=null;return home()}$('opts').hidden=!$('opts').hidden;if(!$('opts').hidden){stat();devices().catch(explain)}};
 $('redev').onclick=()=>devices().catch(explain);$('dev').onchange=e=>{device=e.target.value;LS.set('dev',device)};
 $('best').onchange=e=>LS.set('best',e.target.checked);$('fade').checked=LS.get('fade',true);$('fade').onchange=e=>LS.set('fade',e.target.checked);$('vol').onchange=e=>{if(dv)dv.vol=+e.target.value;api('PUT','/me/player/volume?volume_percent='+e.target.value).catch(explain)};
 $('reload').onclick=()=>{DATA.forEach((A,i)=>{if(A.G===game)delete lib[i]});LS.set('lib',lib);say('');load()};
@@ -660,5 +666,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if
  if(q.has('code')||q.has('error')){history.replaceState(null,'',RURI);
   if(q.get('code')&&q.get('state')===LS.get('st')){try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:RURI,code_verifier:LS.get('ver')})}catch{say('Die Anmeldung hat nicht geklappt. Prüfe Client ID und Redirect URI.')}}
   else say('Die Anmeldung wurde abgebrochen. Bitte versuche es noch einmal.');LS.del('ver');LS.del('st')}
- view();if(tok)tick()})();
+ if(history.state?.g&&(tok||guest))pick=false;else if(history.state?.g)history.replaceState(null,'');view();if(!pick)load();if(tok)tick()})();
 </script></body></html>
