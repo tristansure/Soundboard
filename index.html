@@ -128,6 +128,9 @@ body[data-game="2"]{--bg:#171619;--sf:#25232a;--sf2:#36323a;--ln:#4d4850;--tx:#f
 body[data-game="2"] .trac{background-image:linear-gradient(rgba(10,9,12,.35),transparent 60%),url(img/kopf2.svg)}
 .gm2{background-image:linear-gradient(transparent 35%,rgba(14,12,16,.92) 88%),url(img/kopf2.svg)}.gm2 b{font-family:Grenze,serif;font-weight:600}
 .ms{display:grid;gap:8px;margin-top:8px}.ms input{width:100%}.fl #kn{width:64%;max-width:64%}
+.sr{padding:10px 0;border-bottom:1px solid var(--ln)}.sr b{display:block;font-size:15px;color:var(--mu);font-weight:600}.sr ul{margin:2px 0 0;padding-left:20px}
+.sl{padding:4px 0 10px}.sl h4{margin:10px 0 6px;font-size:16px}.sl input{width:100%;margin-bottom:8px}.secs{margin-top:10px}#form .sec{background:var(--bg);border-color:var(--sf);border-radius:0}#form .sec:first-child{border-radius:14px 14px 0 0}#form .sec:last-child{border-radius:0 0 14px 14px;border:0}#form .sec input{background:var(--sf)}
+button.pr{width:100%;padding:0;border:0;border-bottom:1px solid var(--ln);background:none;text-align:left}.pr b small{display:block;font-weight:450;font-size:14px;color:var(--mu)}.wide{width:100%;margin-top:16px}#who button{padding:4px}#list .band{margin:18px 0 8px}#add{white-space:nowrap}select:disabled{opacity:.75}
 </style></head><body><main>
 <header><h1><button id="ttl" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span id="ttln"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1><button class="b" id="gear" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h10M19 18h2"/><circle cx="15" cy="6" r="2.500"/><circle cx="9" cy="12" r="2.500"/><circle cx="16" cy="18" r="2.500"/></svg></button><div id="menu" hidden></div></header><div class="trac" aria-hidden="true"></div>
 
@@ -149,7 +152,7 @@ body[data-game="2"] .trac{background-image:linear-gradient(rgba(10,9,12,.35),tra
 <section id="pick" hidden><h2>Mit welchem Spiel möchtest du starten?</h2><div id="games"></div><div id="soonmore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3c0 5 3 6.500 4.500 9-1.500 2.500-4.500 4-4.500 9M16.500 3c0 5-3 6.500-4.500 9 1.500 2.500 4.500 4 4.500 9"/></svg><div><b>Bald mehr Spiele</b><span>Hier kommen noch weitere dazu.</span></div></div></section>
 <section id="rules" class="box" hidden><h2>Regeln</h2><div id="rbody"></div></section>
 <section id="scores" class="box" hidden><div class="hd"><h2>Bestenliste</h2><button class="b p" id="add">Eintragen</button></div>
-<div class="seg" id="who"><button data-v="me">Meine</button><button data-v="all">Alle</button></div>
+<div class="seg" id="who"><button data-v="me">Meine</button><button data-v="all">Alle</button><button data-v="ch">Challenges</button></div>
 <div class="seg sm" id="flt"><button data-v="0">Alle Partien</button><button data-v="1">Solo</button><button data-v="2">Mehrere</button></div>
 <div id="glob"></div><div id="sums"></div><div id="qb"></div><ol id="list"></ol><p id="empty"></p><div id="grp"></div></section>
 <section id="board" hidden>
@@ -321,7 +324,7 @@ const day=d=>{const[y,m,t]=d.split('-');return`${+t}.${+m}.${y}`},today=()=>{con
 const HENRY=[[110,'Heinrich gibt auf und zieht zu Theresa.'],[95,'Heinrich kann es nicht fassen.'],[85,'Heinrich könnte von dir lernen.'],[75,'Du hast Heinrich übertroffen.'],[70,'Gleichauf mit Heinrich.'],[60,'Fast so gut wie Heinrich.'],[50,'Mit etwas Übung holst du ihn ein.'],[40,'Heinrich ist nicht gelangweilt.'],[20,'Heinrich hat dich bemerkt.'],[-999,'Heinrich hat dich übersehen.']];
 const henry=p=>HENRY.find(x=>p>=x[0])[1];
 const rank=(a,b)=>game===0?b.p-a.p||a.d.localeCompare(b.d):game===2?((b.w===1)-(a.w===1))||(b.j-a.j)||((b.v||0)-(a.v||0))||a.d.localeCompare(b.d):(b.w-a.w)||(b.a-a.a)||(b.k-a.k)||a.d.localeCompare(b.d);
-const clean=e=>e&&typeof e==='object'&&/^[a-z0-9]{6,24}$/i.test(e.id||'')&&/^\d{4}-\d\d-\d\d$/.test(e.d||'')&&typeof e.n==='string'&&(e.g===0?Number.isFinite(e.p):e.g===1?Number.isFinite(e.a)&&Number.isFinite(e.k):e.g===2&&Number.isFinite(e.j));
+const clean=e=>e&&typeof e==='object'&&/^[a-z0-9]{6,24}$/i.test(e.id||'')&&/^\d{4}-\d\d-\d\d$/.test(e.d||'')&&typeof e.n==='string'&&(e.g===0?Number.isFinite(e.p):e.g===1?Number.isFinite(e.a)&&Number.isFinite(e.k):e.g===10?/^\d{4}-\d\d-\d\d$/.test(e.e1||'')&&(e.c===0||e.c===1):e.g===2&&Number.isFinite(e.j));
 const DBALT=DBURL.replace(/\.[a-z0-9-]+\.firebasedatabase\.app$/,'.firebaseio.com');let dbBase=LS.get('dbu','')||DBURL;
 /* Datenbank liegt je nach Standort unter einer von zwei Adressen */
 async function dbApi(c,id,o){const p=`/groups/${encodeURIComponent(c)}${id?'/'+id:''}.json`;let x,e;try{x=await fetch(dbBase+p,o)}catch(z){e=z}
@@ -332,7 +335,8 @@ async function pull(){const P=prof();if(!DBURL||!P.c)return;sync='Lade …';
   for(const e of mine)if(e.sh&&!e.ok){const{sh,ok,...o}=e;const x=await dbApi(P.c,e.id,{method:'PUT',body:JSON.stringify(o)});if(x.ok){e.ok=1;saveRuns()}}
   const x=await dbApi(P.c);if(!x.ok)throw x.status;all=Object.values(await x.json()||{}).filter(clean);LS.set('all',all);sync=''}catch(z){all=LS.get('all',[]);sync=z===401||z===403?'Die Datenbank lässt die App noch nicht hinein. Es fehlen die Zugriffsregeln.':'Gerade keine Verbindung. Du siehst den letzten Stand.'}
  if(!$('scores').hidden)showScores(true)}
-function showScores(noPull){const P=prof();document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===who));document.querySelectorAll('#flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===flt));
+function showScores(noPull){if(game!==0&&who==='ch')who='me';const P=prof();document.querySelector('#who [data-v=ch]').hidden=game!==0;document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===who));document.querySelectorAll('#flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===flt));
+ if(who==='ch')return showCh(noPull);$('add').textContent='Eintragen';
  const base0=(who==='me'?mine:all).filter(e=>e.g===game),src=rows(base0.filter(e=>flt==='0'||(flt==='1')===(e.s===1)),who).sort(rank);
  const L=$('list'),S=$('sums'),G=$('grp');L.replaceChildren();S.replaceChildren();G.replaceChildren();
  const live=who==='me'||(DBURL&&P.c),X=$('glob');X.replaceChildren();$('flt').hidden=!live;$('flt').children[0].textContent=game===2?'Alle Kampagnen':'Alle Partien';
@@ -363,7 +367,7 @@ const val=id=>{const x=$(id);return x&&!x.closest('[hidden]')?Math.max(+x.min||0
 const cancel=()=>el('button',{type:'button',className:'b',textContent:'Abbrechen',onclick:()=>dlg.close()});
 function shareRow(P){return DBURL&&P.c?el('label',{},el('input',{type:'checkbox',id:'fs',checked:true}),' Mit der Gruppe teilen'):null}
 function push(e,nm2){const P=prof(),x=$('fs');e.id=(Date.now().toString(36)+Math.random().toString(36).slice(2,8));e.n=nm2||P.n||'Ich';if(P.c&&(!x||x.checked))e.sh=1;mine.push(e);saveRuns();dlg.close();flt='0';who='me';showScores();if(e.sh)pull();return e}
-$('add').onclick=()=>[addK,addS,addM][game]();
+$('add').onclick=()=>who==='ch'?editCh():[addK,addS,addM][game]();
 /* ---- Kingdom Come: Partien mit Quests und mehreren Spielern ----
    Alles liegt in kurzen Feldern (hoechstens 2 Zeichen Name, 30 Zeichen Text), so erlauben es die Regeln der Datenbank:
    q1-q3 Quest je Stadt, z1-z3 Sterne, n2-n4 Namen, p2-p4 Punkte, a/b/c+Nr Einzelwerte, t0-t7 Notiz */
@@ -374,7 +378,7 @@ const CATK=['Rattay','Talmberg','Sasau','Zusatzziele','Nebenquests und Schätze'
 function parts(w,c){const st=(x,n)=>w.h?Math.floor(x/(n/2))/2:Math.floor(x/n);
  return[w.r,w.t,w.s,c===0?3*w.k:w.x,w.q,w.b,w.rs,w.as+st(w.xp,4),(w.g-w.l)/2,st(w.lo,2),st(w.gr,10),-w.hu,-2*w.wu-w.ve-Math.floor(w.sc/2)]}
 const sumP=a=>a.reduce((x,y)=>x+y,0);
-const cut=(s,ks)=>Object.fromEntries(ks.map((k,i)=>[k,s.slice(i*30,i*30+30)]).filter(x=>x[1]));
+const cut=(s,ks)=>{const o={};let p=0;for(const k of ks){let q=p+30;if(q<s.length&&/[\ud800-\udbff]/.test(s[q-1]))q--;const x=s.slice(p,q);if(!x)break;o[k]=x;p=q}return o};
 function getRaw(e,i){const s=['a','b','c'].map(k=>typeof e[k+i]==='string'?e[k+i]:'').join('');if(!s)return null;const v=s.split(',');return Object.fromEntries(RAW.map((k,j)=>[k,whole(v[j],-99,999)]))}
 const players=e=>Array.from({length:whole(e.s,1,4)},(_,i)=>i?{n:String(e['n'+(i+1)]||'Spieler '+(i+1)).slice(0,20),p:Number.isFinite(e['p'+(i+1)])?e['p'+(i+1)]:null,w:getRaw(e,i+1)}:{n:e.n,p:e.p,w:getRaw(e,1)});
 const quests=e=>e.c===1?TOWN.map(([t,q],i)=>{const k=whole(e['q'+(i+1)],0,4);return k?{t,i,k,n:k===LOCAL?'Lokale Gelegenheit':q[k-1],z:k===LOCAL?null:whole(e['z'+(i+1)],0,3)}:null}).filter(Boolean):[];
@@ -383,15 +387,77 @@ const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.
 const stars=n=>{const s=el('span',{className:'stars'});s.setAttribute('role','img');s.setAttribute('aria-label',n+' von 3 Sternen');s.innerHTML=[1,2,3].map(i=>starSvg.replace('<svg','<svg class="'+(i<=n?'on':'')+'"')).join('');return s};
 /* Fuer „Alle“: jeder Mitspieler bekommt seine eigene Zeile */
 const rows=(L,w)=>game!==0||w==='me'?L:L.flatMap(e=>players(e).map((p,i)=>p.p===null?null:{...e,n:p.n,p:p.p,_e:e,_i:i}).filter(Boolean));
-function kMeta(e){const q=quests(e).filter(x=>x.z!==null);return[e.s===1?'Solo':e.s+' Spieler',q.length?`${q.reduce((a,x)=>a+x.z,0)} von ${q.length*3} Sternen`:SCEN[e.c]]}
+function kMeta(e){const q=quests(e).filter(x=>x.z!==null);return[e.s===1?'Solo':e.s+' Spieler',q.length?`${q.reduce((a,x)=>a+x.z,0)} von ${q.length*3} Sternen`:SCEN[e.c],e.ch?'Challenge':null]}
 function questBook(L){const best={};let sum=0;L.forEach(e=>quests(e).forEach(q=>{if(q.z!==null){const k=q.i+'-'+q.k;best[k]=Math.max(best[k]??0,q.z)}}));Object.values(best).forEach(z=>sum+=z);
  const d=el('details',{id:'book',open:LS.get('book',false)},el('summary',{},el('span',{},'Questbuch',el('small',{textContent:`${sum} von 27 Sternen gesammelt`}))));
  const c=el('div',{},el('p',{className:'lab',textContent:'Euer bestes Ergebnis je Hauptquest. Drei Sterne heißt: perfekt abgeschlossen.'.replace('Euer',who==='me'?'Dein':'Euer')}));
  TOWN.forEach(([t,q],i)=>{c.append(el('h4',{className:'tw tw'+i,textContent:t}));q.forEach((n,k)=>{const z=best[i+'-'+(k+1)];c.append(el('div',{className:'qr'+(z===undefined?' off':'')},el('span',{},n,z===undefined?el('small',{textContent:'Noch nicht gespielt'}):null),stars(z||0)))})});
  d.append(c);d.ontoggle=()=>LS.set('book',d.open);return d}
 
-function addK(old){const P=prof(),c=sel('fc',SCEN,old?whole(old.c,0,1):LS.get('lastc',0)),err=el('p',{className:'er',hidden:true}),tot=el('output',{id:'tot'});
- const Q=TOWN.map(([t,q],i)=>{let z=old?whole(old['z'+(i+1)],0,3):0;const s=sel('q'+(i+1),['Nicht angegeben',...q,'Lokale Gelegenheit'],old?whole(old['q'+(i+1)],0,4):0);s.setAttribute('aria-label','Hauptquest in '+t);
+/* ---- Challenges: gleiches Szenario fuer alle, wer holt die meisten Punkte? ----
+   Challenge = Eintrag mit g:10 in derselben Gruppe. k1-k2 Name, e1 Ende, s 1 solo / 0 beliebig, c Szenario, q1-q3 Quests, w1 1 = erster Versuch zaehlt,
+   u0..o9 alle Karten als ein Text. Ergebnis = normale Partie mit Feld ch. */
+const SLOT=[['cr','Charakter',['Charakter'],'Start'],['sq','Startquest',['Startquest'],'Start'],['sk','Skills im Startdeck',['Skill 1','Skill 2'],'Start'],
+ ['sp','Spawnkarten',['Tag 1','Tag 2','Tag 3','Tag 4','Tag 5'],'Spawnkarten'],
+ ['hd','Händler',['','','','','',''],'Läden'],['bo','Bögen',['',''],'Läden'],['ru','Rüstung',['','','',''],'Läden'],['wa','Waffen',['','','',''],'Läden'],['kl','Kleidung',['','','',''],'Läden'],['pf','Pferde',['',''],'Läden'],
+ ['s1','Rot',['oben','unten'],'Skills in der Auslage'],['s2','Grün',['oben','unten'],'Skills in der Auslage'],['s3','Braun',['oben','unten'],'Skills in der Auslage'],['s4','Blau',['oben','unten'],'Skills in der Auslage'],
+ ['tr','Trankrezepte',['Weiß','Orange','Gelb','Rot','Schwarz'],'Trankrezepte']];
+/* Bekannte Karten. Wird erweitert, sobald Kartenlisten vorliegen. */
+const KARTEN={tr:['Bard Potion','Marigold Decoction','Bowman’s Brew','Dollmaker Potion','Nighthawk']};
+const CKEY=[...'uvwxyo'].flatMap(a=>[...'0123456789'].map(b=>a+b));
+const isCh=e=>e.g===10;
+const merged=()=>{const m=new Map(all.map(e=>[e.id,e]));mine.forEach(e=>m.set(e.id,e));return[...m.values()]};
+const chName=e=>['k1','k2'].map(k=>typeof e[k]==='string'?e[k]:'').join('')||'Challenge';
+function spec(e){const a=CKEY.map(k=>typeof e[k]==='string'?e[k]:'').join('').split('|');return Object.fromEntries(SLOT.map(([k,,l],i)=>{const v=(a[i]||'').split(';');return[k,l.map((_,j)=>(v[j]||'').trim())]}))}
+const packS=o=>SLOT.map(([k])=>o[k].map(x=>x.replace(/[|;]/g,',').trim()).join(';').replace(/;+$/,'')).join('|').replace(/\|+$/,'');
+const ended=e=>typeof e.e1==='string'&&today()>e.e1,left=e=>{const n=Math.round((new Date(e.e1+'T12:00')-new Date(today()+'T12:00'))/864e5);return n===0?'Letzter Tag':n===1?'Noch 1 Tag':`Noch ${n} Tage`};
+/* Rangliste: je Name ein Platz, bester oder erster Versuch */
+function board(ch){const by=new Map();merged().filter(e=>e.g===0&&e.ch===ch.id&&e.d<=(ch.e1||'9')).sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id)).forEach(e=>players(e).forEach(p=>{if(p.p===null)return;const k=norm(p.n)||p.n,o=by.get(k);if(!o)by.set(k,{n:p.n,p:p.p,e,t:1});else{o.t++;if(!ch.w1&&p.p>o.p){o.p=p.p;o.e=e}}}));
+ return[...by.values()].sort((a,b)=>b.p-a.p||a.e.d.localeCompare(b.e.d))}
+function known(k){const s=new Map((KARTEN[k]||[]).map(x=>[norm(x),x]));merged().filter(isCh).forEach(e=>spec(e)[k].forEach(x=>{if(x&&!s.has(norm(x)))s.set(norm(x),x)}));return[...s.values()].sort((a,b)=>a.localeCompare(b))}
+function specRows(e){const o=spec(e),R=[];if(e.c===1)R.push(['Hauptquests',TOWN.map(([t,q],i)=>{const k=whole(e['q'+(i+1)],0,4);return k?`${t}: ${k===LOCAL?'Lokale Gelegenheit':q[k-1]}`:null}).filter(Boolean)]);
+ SLOT.forEach(([k,t,l,g])=>{const v=o[k].map((x,j)=>x?(l.length>1&&l[j]&&k!=='sk'?l[j]+': ':'')+x:null).filter(Boolean);if(v.length&&!(k==='sp'&&e.c===0))R.push([g==='Skills in der Auslage'?'Skill-Auslage '+t:t,v])});return R}
+function chText(e){const nt=noteK(e);return[`Challenge: ${chName(e)}`,`${e.s===1?'Solo gegen Heinrich':'Beliebig viele Spieler'}, ${SCEN[e.c]}, bis ${day(e.e1)}`,e.w1?'Nur der erste Versuch zählt.':'Der beste Versuch zählt.','',...specRows(e).map(([t,v])=>v.length>1?`${t}:\n${v.map(x=>'- '+x).join('\n')}`:`${t}: ${v[0]}`),nt?'\n'+nt:'','\nAlles andere wird normal zufällig gezogen.',location.origin+location.pathname].filter(x=>x!=='').join('\n')}
+function showCh(noPull){const P=prof(),L=$('list'),X=$('glob'),G=$('grp');['sums','qb'].forEach(i=>$(i).replaceChildren());L.replaceChildren();X.replaceChildren();G.replaceChildren();$('flt').hidden=true;$('add').textContent='Neue Challenge';
+ const d=el('details',{id:'info',open:LS.get('infoc',true)},el('summary',{textContent:'So funktionieren Challenges'}),el('div',{},el('ul',{},...['Einer gibt das Szenario vor: Charakter, Quests, Läden und was sonst gleich sein soll.','Alle bauen das Spiel genau so auf und spielen für sich.','Danach trägt jeder sein Ergebnis bei der Challenge ein. Oben steht, wer die meisten Punkte hat.','Testversion: Kartennamen tippst du noch selbst ein. Die App merkt sie sich und schlägt sie beim nächsten Mal vor.'].map(t=>el('li',{textContent:t})))));
+ d.ontoggle=()=>LS.set('infoc',d.open);X.append(d);
+ const C=merged().filter(isCh).sort((a,b)=>(b.e1||'').localeCompare(a.e1||'')||b.id.localeCompare(a.id)),run=C.filter(e=>!ended(e)).reverse(),old=C.filter(ended);
+ [['Laufend',run],['Beendet',old]].forEach(([t,a])=>{if(!a.length)return;L.append(el('li',{},el('h3',{className:'band',textContent:t})));a.forEach(e=>{const r=board(e),b=el('button',{className:'run'},el('div',{},el('b',{textContent:chName(e)}),el('span',{textContent:[ended(e)?'Bis '+day(e.e1):left(e),e.s===1?'Solo':'Mehrere',r.length?(ended(e)?'gewonnen von ':'vorn: ')+r[0].n:'noch kein Ergebnis'].join(', ')})),r.length?el('strong',{textContent:num(r[0].p)}):null);b.onclick=()=>detailCh(e);L.append(el('li',{},b))})});
+ $('empty').textContent=sync||(C.length?'':'Noch keine Challenge. Tippe auf „Neue Challenge“ und gib das erste Szenario vor.');
+ if(DBURL&&!P.c)G.append(el('p',{className:'lead',textContent:'Damit Freunde mitspielen können, braucht ihr eine gemeinsame Gruppe.'}),el('button',{className:'b p',textContent:'Gruppe beitreten oder erstellen',onclick:group}));
+ if(!noPull&&P.c)pull()}
+function detailCh(e){const own=mine.some(m=>m.id===e.id),r=board(e),nt=noteK(e),sh=el('button',{type:'button',className:'b',textContent:'Teilen'});
+ sh.onclick=async()=>{const t=chText(e);try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);sh.textContent='Kopiert'}}catch{}};
+ open_(chName(e),'d',el('p',{className:'lab',textContent:[e.s===1?'Solo gegen Heinrich':'Beliebig viele Spieler',SCEN[e.c],(ended(e)?'beendet am ':'bis ')+day(e.e1)].join(', ')}),
+  el('h3',{textContent:'Rangliste'}),el('p',{className:'lab',textContent:e.w1?'Nur der erste Versuch zählt.':'Der beste Versuch zählt.'}),
+  ...(r.length?r.map((x,i)=>{const b=el('button',{type:'button',className:'pr'+(i?'':' win')},el('i',{textContent:1+r.filter(y=>y.p>x.p).length}),el('b',{},x.n,x.t>1?el('small',{textContent:x.t+' Versuche'}):null),el('strong',{textContent:num(x.p)}));b.onclick=()=>{dlg.close();detailK(x.e,mine.some(m=>m.id===x.e.id))};return b}):[el('p',{textContent:'Noch kein Ergebnis. Wer traut sich zuerst?'})]),
+  ended(e)?null:el('button',{type:'button',className:'b p wide',textContent:'Mein Ergebnis eintragen',onclick:()=>{dlg.close();addK(null,e)}}),
+  el('h3',{textContent:'Aufbau'}),...specRows(e).map(([t,v])=>el('div',{className:'sr'},el('b',{textContent:t}),v.length>1?el('ul',{},...v.map(x=>el('li',{textContent:x}))):el('span',{textContent:v[0]}))),
+  el('p',{className:'lab',textContent:'Alles, was hier nicht steht, wird normal zufällig gezogen.'}),nt?el('h3',{textContent:'Hinweise'}):null,nt?el('p',{className:'nt',textContent:nt}):null,
+  el('div',{className:'row'},sh,own&&!r.length?el('button',{type:'button',className:'b',textContent:'Bearbeiten',onclick:()=>{dlg.close();editCh(mine.find(m=>m.id===e.id))}}):null,own?delBtn(e):null,el('button',{className:'b',textContent:'Schließen'})))}
+function editCh(old){const P=prof(),o=old?spec(old):null,err=el('p',{className:'er',hidden:true}),I={};
+ const end=new Date();end.setMonth(end.getMonth()+1,0);if(end-new Date()<7*864e5)end.setMonth(end.getMonth()+2,0);const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+ const c=sel('xc',[[1,'Storylines'],[0,'The Cuman Menace']],old?1-whole(old.c,0,1):0),nam=el('input',{type:'text',id:'xn',maxLength:40,value:old?chName(old):MON[end.getMonth()]+'-Challenge',required:true}),e1=el('input',{type:'date',id:'xe',value:old?old.e1:iso(end),min:today(),required:true});
+ const so=sel('xs',[[1,'Solo gegen Heinrich'],[0,'Beliebig viele']],old&&!old.s?1:0),w1=sel('xw',[[0,'Bester Versuch'],[1,'Nur erster Versuch']],old&&old.w1?1:0);
+ const Q=TOWN.map(([t,q],i)=>{const s=sel('xq'+(i+1),['Nicht vorgegeben',...q,'Lokale Gelegenheit'],old?whole(old['q'+(i+1)],0,4):0);s.setAttribute('aria-label','Hauptquest in '+t);return s});
+ const roll=el('button',{type:'button',className:'tg',textContent:'Hauptquests auswürfeln',onclick:()=>Q.forEach(s=>s.value=1+Math.floor(Math.random()*3))});
+ const qb=el('div',{},el('h3',{textContent:'Hauptquests'}),...TOWN.map(([t],i)=>el('div',{className:'qe'},el('h4',{className:'tw tw'+i,textContent:t}),Q[i])),roll);
+ const groups={};SLOT.forEach(([k,t,l,g])=>{const list=known(k),dl=el('datalist',{id:'dl'+k},...list.map(x=>el('option',{value:x})));
+  I[k]=l.map((n,j)=>{const x=el('input',{type:'text',maxLength:40,value:o?o[k][j]:'',placeholder:n||'Karte '+(j+1),autocomplete:'off'});x.setAttribute('list','dl'+k);x.setAttribute('aria-label',(t+' '+(n||j+1)).trim());x.dataset.s=k+j;return x});
+  const box=el('div',{className:'sl'},el('h4',{textContent:t}),...I[k],dl);if(k!=='tr'&&list.length>=l.length*2)box.append(el('button',{type:'button',className:'tg',textContent:'Zufällig ziehen',onclick:()=>{const a=shuf(list);I[k].forEach((x,j)=>x.value=a[j]);cnt()}}));(groups[g]=groups[g]||[]).push(k,box)});
+ const secs=Object.entries(groups).map(([g,a])=>{const ks=a.filter(x=>typeof x==='string'),n=el('small'),d=el('details',{className:'sec'},el('summary',{},el('span',{},g,n)),el('div',{},g==='Spawnkarten'?el('p',{className:'lab',textContent:'Eine Karte je Tag, Tag 1 ist die mit dem S.'}):null,...a.filter(x=>typeof x!=='string')));
+  d.cnt=()=>{const f=ks.flatMap(k=>I[k]),z=f.filter(x=>x.value.trim()).length;n.textContent=z?`${z} von ${f.length} vorgegeben`:'Zufällig';if(g==='Spawnkarten')d.hidden=+c.value===0};return d});
+ const nt=el('textarea',{id:'note',rows:3,maxLength:230,placeholder:'Zum Beispiel Hausregeln oder ein besonderes Ziel',value:old?noteK(old):''});nt.setAttribute('aria-label','Hinweise');
+ function cnt(){qb.hidden=+c.value===0;secs.forEach(d=>d.cnt())}
+ open_(old?'Challenge bearbeiten':'Neue Challenge','f',fld('Name',nam),fld('Läuft bis',e1),fld('Spieler',so),fld('Wertung',w1),fld('Szenario',c),qb,el('h3',{textContent:'Karten vorgeben'}),el('p',{className:'lab',textContent:'Fülle nur aus, was für alle gleich sein soll. Der Rest wird zufällig gezogen.'}),el('div',{className:'secs'},...secs),el('h3',{textContent:'Hinweise'}),nt,err,el('div',{className:'row'},cancel(),el('button',{className:'b p',textContent:old?'Speichern':'Challenge starten'})));
+ frm.oninput=frm.onchange=()=>{err.hidden=true;cnt()};cnt();
+ frm.onsubmit=ev=>{ev.preventDefault();const txt=packS(Object.fromEntries(SLOT.map(([k])=>[k,I[k].map(x=>x.value)])));if(txt.length>CKEY.length*29){err.textContent='Das ist zu viel Text. Kürze ein paar Kartennamen.';err.hidden=false;return}
+  const e={g:10,d:old?old.d:today(),s:+so.value,c:+c.value,e1:e1.value||iso(end),w1:+w1.value,id:old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),n:P.n||'Ich'};
+  Object.assign(e,cut(nam.value.trim(),['k1','k2']),cut(txt,CKEY),cut(nt.value.trim(),Array.from({length:8},(_,i)=>'t'+i)));if(e.c===1)Q.forEach((s,i)=>{if(+s.value)e['q'+(i+1)]=+s.value});
+  if(P.c)e.sh=1;mine=old?mine.map(m=>m.id===old.id?e:m):[...mine,e];saveRuns();dlg.close();showScores(true);if(e.sh)pull();detailCh(e)}}
+function addK(old,CH){if(!CH&&old?.ch)CH=merged().find(e=>isCh(e)&&e.id===old.ch);const lock=CH,P=prof(),c=sel('fc',SCEN,CH?CH.c:old?whole(old.c,0,1):LS.get('lastc',0)),err=el('p',{className:'er',hidden:true}),tot=el('output',{id:'tot'});
+ const Q=TOWN.map(([t,q],i)=>{let z=old?whole(old['z'+(i+1)],0,3):0;const s=sel('q'+(i+1),['Nicht angegeben',...q,'Lokale Gelegenheit'],old?whole(old['q'+(i+1)],0,4):CH?whole(CH['q'+(i+1)],0,4):0);if(CH&&CH['q'+(i+1)])s.disabled=true;s.setAttribute('aria-label','Hauptquest in '+t);
   const st=el('div',{className:'pick'},el('span',{textContent:'Geschafft'})),bs=[1,2,3].map(n=>{const b=el('button',{type:'button',innerHTML:starSvg});b.setAttribute('aria-label',n===1?'1 Stern':n+' Sterne');b.onclick=()=>{z=z===n?n-1:n;up()};st.append(b);return b});
   return{s,st,get z(){return z},draw(){const k=+s.value;st.hidden=!k||k===LOCAL;bs.forEach((b,j)=>{b.className=j<z?'on':'';b.setAttribute('aria-pressed',j<z)})},box:el('div',{className:'qe'},el('h4',{className:'tw tw'+i,textContent:t}),s,st)}});
  const qbox=el('div',{},el('h3',{textContent:'Hauptquests'}),el('p',{className:'lab',textContent:'Sterne stehen neben den Feldern auf den Questkarten. Ein Stern zählt, sobald dort ein Würfel liegt, egal von wem.'}),...Q.map(x=>x.box));
@@ -411,26 +477,26 @@ function addK(old){const P=prof(),c=sel('fc',SCEN,old?whole(old.c,0,1):LS.get('l
   X.box=el('div',{className:'pc'},el('div',{className:'ph'},name,p),el('div',{className:'pb'},tg,rm),full);pl.push(X);list.append(X.box);return X}
  more.onclick=()=>{const x=player();up();x.name.focus()};
  const nt=el('textarea',{id:'note',rows:3,maxLength:240,placeholder:'Was lief gut? Was nehmt ihr euch fürs nächste Mal vor?',value:old?noteK(old):''});nt.setAttribute('aria-label','Notiz');
- function up(){qbox.hidden=c.value!=='1';Q.forEach(x=>x.draw());pl.forEach(x=>x.draw());more.hidden=pl.length>3;const v=pl.map(x=>x.pts);let a='',b='';
+ if(lock)c.disabled=true;function up(){qbox.hidden=c.value!=='1';Q.forEach(x=>x.draw());pl.forEach(x=>x.draw());more.hidden=pl.length>3||lock?.s===1;const v=pl.map(x=>x.pts);let a='',b='';
   if(pl.length===1){a=v[0]===null?'':num(v[0])+' Punkte';b=v[0]===null?'':henry(v[0])}else if(v.every(x=>x!==null)){const m=Math.max(...v),w=pl.filter((x,i)=>v[i]===m).map(x=>x.name.value.trim()||'Spieler '+(pl.indexOf(x)+1));a=w.length>1?'Gleichstand':w[0]+' gewinnt';b=(w.length>1?w.join(' und ')+' mit ':'mit ')+num(m)+' Punkten'}
   tot.replaceChildren(a?el('b',{textContent:a}):'',b?el('span',{textContent:b}):'')}
  (old?players(old):[{n:P.n||''}]).forEach(player);if(!old||!old.n||old.n==='Ich')pl[0].name.placeholder='Dein Name';if(old&&old.n==='Ich')pl[0].name.value='';
- open_(old?'Partie bearbeiten':'Partie eintragen','f',fld('Datum',el('input',{type:'date',id:'fd8',value:old?old.d:today(),max:today(),required:true})),fld('Szenario',c),qbox,el('h3',{textContent:'Spieler und Punkte'}),list,more,el('h3',{textContent:'Notiz'}),nt,old?null:shareRow(P),err,el('div',{className:'sticky'},tot,el('div',{className:'row'},cancel(),el('button',{className:'b p',textContent:'Speichern'}))));
+ open_(old?'Partie bearbeiten':CH?'Ergebnis eintragen':'Partie eintragen','f',CH?el('p',{className:'lab',textContent:'Challenge: '+chName(CH)}):null,fld('Datum',el('input',{type:'date',id:'fd8',value:old?old.d:today(),max:today(),required:true})),fld('Szenario',c),qbox,el('h3',{textContent:'Spieler und Punkte'}),list,more,el('h3',{textContent:'Notiz'}),nt,old?null:shareRow(P),err,el('div',{className:'sticky'},tot,el('div',{className:'row'},cancel(),el('button',{className:'b p',textContent:'Speichern'}))));
  frm.oninput=frm.onchange=()=>{err.hidden=true;up()};up();
  frm.onsubmit=ev=>{ev.preventDefault();const bad=pl.findIndex(x=>x.pts===null),nn=pl.findIndex((x,i)=>i&&!x.name.value.trim());
   if(bad>=0||nn>=0){const x=pl[bad>=0?bad:nn];err.textContent=bad>=0?`Es fehlen noch die Punkte${pl.length>1?' von '+(x.name.value.trim()||'Spieler '+(bad+1)):''}.`:`Gib Spieler ${nn+1} noch einen Namen.`;err.hidden=false;(bad>=0?x.p:x.name).focus();return}
-  const e={g:0,d:$('fd8').value||today(),s:pl.length,c:+c.value,p:pl[0].pts};LS.set('lastc',e.c);
+  const e={g:0,d:$('fd8').value||today(),s:pl.length,c:+c.value,p:pl[0].pts};if(CH)e.ch=CH.id;else if(old?.ch)e.ch=old.ch;if(!CH)LS.set('lastc',e.c);
   if(e.c===1)Q.forEach((x,i)=>{const k=+x.s.value;if(k){e['q'+(i+1)]=k;if(k!==LOCAL)e['z'+(i+1)]=x.z}});
   pl.forEach((x,i)=>{if(i){e['n'+(i+1)]=x.name.value.trim();e['p'+(i+1)]=x.pts}const w=x.w;if(w)Object.assign(e,cut(RAW.map(k=>w[k]||0).join(','),['a','b','c'].map(k=>k+(i+1))))});
   Object.assign(e,cut(nt.value.trim(),Array.from({length:8},(_,i)=>'t'+i)));
   const me=pl[0].name.value.trim();if(me&&!P.n)LS.set('prof',{...P,n:me});
   if(old){const n={...e,id:old.id,n:me||'Ich'};if(old.sh)n.sh=1;mine=mine.map(m=>m.id===old.id?n:m);saveRuns();dlg.close();showScores();if(n.sh)pull();return}
-  const rec=mine.filter(x=>x.g===0).reduce((a,x)=>Math.max(a,x.p),-999);push(e,me);if(rec>-999&&e.p>rec)say('Neuer Rekord: '+num(e.p)+' Punkte!',1)}}
+  const rec=mine.filter(x=>x.g===0).reduce((a,x)=>Math.max(a,x.p),-999);push(e,me);if(CH){who='ch';showScores(true);detailCh(CH)}else if(rec>-999&&e.p>rec)say('Neuer Rekord: '+num(e.p)+' Punkte!',1)}}
 
 function detailK(e,own){const pl=players(e),qs=quests(e),nt=noteK(e),W=pl.filter(x=>x.w),rk=[...pl].sort((a,b)=>(b.p??-999)-(a.p??-999));
  const del=own?delBtn(e):null,ed=own?el('button',{type:'button',className:'b',textContent:'Bearbeiten',onclick:()=>{dlg.close();addK(mine.find(m=>m.id===e.id))}}):null;
  const tb=W.length?el('div',{className:'tb'+(W.length>2?' many':''),style:'--n:'+W.length},el('table',{},el('thead',{},el('tr',{},el('th',{textContent:'Wertung'}),...W.map(x=>el('th',{textContent:x.n})))),el('tbody',{},...CATK.map((t,i)=>{const v=W.map(x=>parts(x.w,e.c)[i]);return v.some(Boolean)?el('tr',{},el('td',{textContent:t}),...v.map(y=>el('td',{textContent:num(y).replace('-','−')}))):null}),el('tr',{className:'sum'},el('td',{textContent:'Gesamt'}),...W.map(x=>el('td',{textContent:num(sumP(parts(x.w,e.c)))})))))):null;
- open_('Partie vom '+day(e.d),'d',el('p',{className:'lab',textContent:SCEN[e.c]||''}),
+ open_('Partie vom '+day(e.d),'d',el('p',{className:'lab',textContent:[SCEN[e.c],e.ch?'Challenge: '+chName(merged().find(x=>isCh(x)&&x.id===e.ch)||{}):null].filter(Boolean).join(', ')}),
   qs.length?el('h3',{textContent:'Hauptquests'}):null,...qs.map(q=>el('div',{className:'qr'},el('span',{},q.n,el('small',{className:'tw tw'+q.i,textContent:q.t})),q.z===null?null:stars(q.z))),
   el('h3',{textContent:pl.length>1?'Ergebnis':'Punkte'}),...rk.map((x,i)=>el('div',{className:'pr'+(i?'':' win')},el('i',{textContent:pl.length>1?1+rk.filter(y=>y.p>x.p).length:''}),el('b',{textContent:x.n}),el('strong',{textContent:x.p===null?'–':num(x.p)}))),
   pl.length===1?el('p',{className:'hy',textContent:henry(e.p)}):null,tb?el('h3',{textContent:'Wer womit gepunktet hat'}):null,tb,nt?el('h3',{textContent:'Notiz'}):null,nt?el('p',{className:'nt',textContent:nt}):null,
